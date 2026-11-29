@@ -1,0 +1,20 @@
+/* jh-core.css — عناصر تبويب «Smart tools» في Settings + عناصر مشتركة لإضافات jh-*.js */
+#tools-panel .jh-ctl{padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font:inherit;font-size:14px;background:#fff;color:#111827;min-width:120px;max-width:100%}
+#tools-panel select.jh-ctl{min-width:150px}
+#tools-panel input[type=number].jh-ctl{width:90px;min-width:0}
+#tools-panel .setting-item.jh-wide{flex-direction:column;align-items:stretch;gap:8px}
+#tools-panel .jh-area{width:100%;resize:vertical;line-height:1.5;font-family:inherit}
+#tools-panel .setting-info label{cursor:pointer}
+#tools-panel .jh-ctl:focus{outline:2px solid #2563eb;outline-offset:1px}
+body.dark-mode #tools-panel .jh-ctl{background:#111827;color:#f3f4f6;border-color:#374151}
+[dir=rtl] #tools-panel, #tools-panel[dir=rtl]{text-align:right}
+@media (max-width:640px){#tools-panel .setting-item{flex-wrap:wrap;gap:8px}#tools-panel .jh-ctl{width:100%}}
+/* لافتة البيانات التجريبية */
+#jh-demo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 16px;padding:12px 16px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:14px;line-height:1.6}
+#jh-demo .jh-demo-btns{display:flex;gap:8px;flex-wrap:wrap}
+#jh-demo button{all:unset;cursor:pointer;padding:6px 14px;border-radius:8px;border:1px solid #93c5fd;font-weight:600;font-size:13.5px;color:#1e3a8a;background:#fff}
+#jh-demo button.jh-demo-go{background:#2563eb;border-color:#2563eb;color:#fff}
+#jh-demo button:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+body.dark-mode #jh-demo{background:#172554;border-color:#1e40af;color:#dbeafe}
+body.dark-mode #jh-demo button{background:#1e293b;color:#dbeafe;border-color:#1e40af}
+body.dark-mode #jh-demo button.jh-demo-go{background:#2563eb;color:#fff}

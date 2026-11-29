@@ -813,9 +813,11 @@ function loadPage(page) {
             break;
         case 'jobs':
             renderJobs();
+            setupJobsEventListeners();      // search / status / rating / sort were never wired up
             break;
         case 'internships':
             renderInternships();
+            setupInternshipsEventListeners();
             break;
         case 'companies':
             renderCompanies();
@@ -959,7 +961,7 @@ function generateTimelineData() {
     // Add recent job applications
     const recentJobs = mockJobs
         .filter(job => job.status !== 'saved')
-        .sort((a, b) => new Date(b.datePosted) - new Date(a.datePosted))
+        .sort((a, b) => (Date.parse(b.dateApplied) || 0) - (Date.parse(a.dateApplied) || 0))
         .slice(0, 3);
     
     recentJobs.forEach(job => {
@@ -978,14 +980,14 @@ function generateTimelineData() {
                         job.status === 'interview' ? `${job.title} - Interview scheduled` :
                         job.status === 'rejected' ? `${job.title} - Application not selected` :
                         `${job.title} - Application submitted successfully`,
-            time: formatTimelineTime(job.datePosted)
+            time: formatTimelineTime(job.dateApplied || job.datePosted)
         });
     });
     
     // Add recent internship applications
     const recentInternships = mockInternships
         .filter(internship => internship.status !== 'saved')
-        .sort((a, b) => new Date(b.datePosted) - new Date(a.datePosted))
+        .sort((a, b) => (Date.parse(b.dateApplied) || 0) - (Date.parse(a.dateApplied) || 0))
         .slice(0, 2);
     
     recentInternships.forEach(internship => {
@@ -1004,7 +1006,7 @@ function generateTimelineData() {
                         internship.status === 'interview' ? `${internship.title} - Interview scheduled` :
                         internship.status === 'rejected' ? `${internship.title} - Application not selected` :
                         `${internship.title} - Application submitted successfully`,
-            time: formatTimelineTime(internship.datePosted)
+            time: formatTimelineTime(internship.dateApplied || internship.datePosted)
         });
     });
     
@@ -1033,6 +1035,7 @@ function generateTimelineData() {
 function formatTimelineTime(dateString) {
     const now = new Date();
     const date = new Date(dateString);
+    if (isNaN(date)) return typeof dateString === 'string' ? dateString : '';   // e.g. “2 days ago” / “Today” stay as written instead of “Invalid Date”
     const diffInHours = Math.floor((now - date) / (1000 * 60 * 60));
     const diffInDays = Math.floor(diffInHours / 24);
     const diffInWeeks = Math.floor(diffInDays / 7);
@@ -1071,6 +1074,23 @@ function updateDashboardStats() {
         pipelineItems[4].textContent = rejectedCount;
     }
     
+    // Stat cards: real numbers from the user's own data (they used to be hard-coded in the HTML)
+    const sent = mockJobs.filter(j => ['applied', 'interview', 'offer', 'rejected'].includes(j.status)).length;
+    const now = new Date(), ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    const thisMonth = mockJobs.filter(j => j.status !== 'saved' && String(j.dateApplied || '').slice(0, 7) === ym).length;
+    const pct = n => sent ? Math.round(n / sent * 100) + '%' : '0%';
+    const setStat = (id, value, note) => {
+        const card = document.getElementById(id); if (!card) return;
+        const num = card.querySelector('.stat-number'), sub = card.querySelector('.stat-change');
+        if (num) num.textContent = Number(value).toLocaleString('en-US');
+        if (sub) { sub.textContent = note; sub.className = 'stat-change'; }
+    };
+    setStat('statTotalJobs', totalJobs, savedCount + ' saved, not applied yet');
+    const replied = mockJobs.filter(j => ['interview', 'offer', 'rejected'].includes(j.status)).length;
+    setStat('statApplications', sent, thisMonth + ' this month · ' + pct(replied) + ' got a reply');
+    setStat('statInterviews', interviews, pct(interviews + offers) + ' reached an interview');
+    setStat('statOffers', offers, pct(offers) + ' of applications');
+
     // Update timeline if on dashboard
     if (document.getElementById('dashboardPage').style.display !== 'none') {
         renderActivities();
@@ -1239,6 +1259,8 @@ function renderInternships() {
 }
 
 function setupJobsEventListeners() {
+    if (setupJobsEventListeners.done) return;      // bind once — the controls are static
+    setupJobsEventListeners.done = true;
     const jobSearchInput = document.getElementById('jobSearchInput');
     const statusFilter = document.getElementById('statusFilter');
     const sortByDateBtn = document.getElementById('sortByDateBtn');
@@ -1258,6 +1280,8 @@ function setupJobsEventListeners() {
 }
 
 function setupInternshipsEventListeners() {
+    if (setupInternshipsEventListeners.done) return;
+    setupInternshipsEventListeners.done = true;
     const internshipSearchInput = document.getElementById('internshipSearchInput');
     const internshipStatusFilter = document.getElementById('internshipStatusFilter');
     const internshipTypeFilter = document.getElementById('internshipTypeFilter');
@@ -1283,7 +1307,7 @@ function filterJobs() {
     const selectedRating = document.getElementById('companyRatingFilter') ? document.getElementById('companyRatingFilter').value : 'all';
     const companyReviews = JSON.parse(localStorage.getItem('companyReviews') || '{}');
     const filteredJobs = mockJobs.filter(job => {
-        const matchesSearch = job.title.toLowerCase().includes(searchTerm) || job.company.toLowerCase().includes(searchTerm);
+        const matchesSearch = String(job.title || '').toLowerCase().includes(searchTerm) || String(job.company || '').toLowerCase().includes(searchTerm);
         const matchesStatus = selectedStatus === 'all' || job.status === selectedStatus;
         let matchesRating = true;
         if (selectedRating !== 'all') {
@@ -1296,7 +1320,20 @@ function filterJobs() {
         }
         return matchesSearch && matchesStatus && matchesRating;
     });
+    if (sortJobsByDate.on) filteredJobs.sort((a, b) => newestFirstKey(b) - newestFirstKey(a));
     renderFilteredJobs(filteredJobs);
+}
+
+// Sort key for “newest first”: applied date, else posted date; text like “2 days ago” counts as oldest instead of breaking the sort
+function newestFirstKey(item) {
+    return Date.parse(item.dateApplied) || Date.parse(item.datePosted) || 0;
+}
+
+function markSortButton(id, on) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.toggle('active', !!on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 
 function filterInternships() {
@@ -1305,12 +1342,13 @@ function filterInternships() {
     const selectedType = document.getElementById('internshipTypeFilter').value;
     
     const filteredInternships = mockInternships.filter(internship => {
-        const matchesSearch = internship.title.toLowerCase().includes(searchTerm) || internship.company.toLowerCase().includes(searchTerm);
+        const matchesSearch = String(internship.title || '').toLowerCase().includes(searchTerm) || String(internship.company || '').toLowerCase().includes(searchTerm);
         const matchesStatus = selectedStatus === 'all' || internship.status === selectedStatus;
         const matchesType = selectedType === 'all' || internship.type === selectedType;
         
         return matchesSearch && matchesStatus && matchesType;
     });
+    if (sortInternshipsByDate.on) filteredInternships.sort((a, b) => newestFirstKey(b) - newestFirstKey(a));
     renderFilteredInternships(filteredInternships);
 }
 
@@ -1442,24 +1480,18 @@ function renderFilteredInternships(internships) {
     `).join('');
 }
 
+// “Sort by date” is a switch: on = newest first, off = original order. It keeps the current search and filters
+// (it used to throw them away and show every job).
 function sortJobsByDate() {
-    const sortedJobs = [...mockJobs].sort((a, b) => {
-        const dateA = new Date(a.dateApplied || a.datePosted);
-        const dateB = new Date(b.dateApplied || b.datePosted);
-        return dateB - dateA;
-    });
-    
-    renderFilteredJobs(sortedJobs);
+    sortJobsByDate.on = !sortJobsByDate.on;
+    markSortButton('sortByDateBtn', sortJobsByDate.on);
+    filterJobs();
 }
 
 function sortInternshipsByDate() {
-    const sortedInternships = [...mockInternships].sort((a, b) => {
-        const dateA = new Date(a.dateApplied || a.datePosted);
-        const dateB = new Date(b.dateApplied || b.datePosted);
-        return dateB - dateA;
-    });
-    
-    renderFilteredInternships(sortedInternships);
+    sortInternshipsByDate.on = !sortInternshipsByDate.on;
+    markSortButton('sortInternshipsByDateBtn', sortInternshipsByDate.on);
+    filterInternships();
 }
 
 function openJobDetails(jobId) {
@@ -2311,6 +2343,11 @@ function deleteInternship() {
     }
 }
 
+// Next step in the pipeline (this helper was referenced but never defined, so “Update Status” threw an error)
+function getNextStatus(status) {
+    return { saved: 'applied', applied: 'interview', interview: 'offer', offer: 'offer', rejected: 'saved' }[status] || 'applied';
+}
+
 function updateJobStatus() {
     if (!selectedJob) return;
     
@@ -2319,7 +2356,12 @@ function updateJobStatus() {
     
     selectedJob.status = newStatus;
     closeJobDetailsModal();
-    renderJobs();
+    // keep the current search / filter / sort instead of resetting the list
+    if (document.getElementById('jobSearchInput') && document.getElementById('statusFilter')) filterJobs(); else renderJobs();
+    if (typeof showToast === 'function') {
+        const label = s => s.charAt(0).toUpperCase() + s.slice(1);
+        showToast(newStatus === currentStatus ? `Already at the last step (${label(newStatus)})` : `${selectedJob.title}: ${label(currentStatus)} → ${label(newStatus)}`, newStatus === currentStatus ? 'info' : 'success');
+    }
 }
 
 function updateInternshipStatus() {
@@ -2386,7 +2428,7 @@ function handleAddCompany(e) {
     
     const formData = new FormData(e.target);
     const newCompany = {
-        id: mockCompanies.length + 1,
+        id: mockCompanies.reduce((m, c) => Math.max(m, +c.id || 0), 0) + 1,
         name: document.getElementById('companyName').value,
         industry: document.getElementById('companyIndustry').value,
         location: document.getElementById('companyLocation').value,
@@ -2459,7 +2501,7 @@ function handleAddJob(e) {
         .filter(req => req.length > 0);
     
     const newJob = {
-        id: mockJobs.length + 1,
+        id: mockJobs.reduce((m, j) => Math.max(m, +j.id || 0), 0) + 1,
         title: document.getElementById('jobTitle').value,
         company: document.getElementById('jobCompany').value,
         location: document.getElementById('jobLocation').value,
@@ -2491,7 +2533,7 @@ function handleAddInternship(e) {
         .filter(req => req.length > 0);
     
     const newInternship = {
-        id: mockInternships.length + 1,
+        id: mockInternships.reduce((m, i) => Math.max(m, +i.id || 0), 0) + 1,
         title: document.getElementById('internshipTitle').value,
         company: document.getElementById('internshipCompany').value,
         location: document.getElementById('internshipLocation').value,
@@ -3045,9 +3087,11 @@ window.loadPage = function(page) {
             break;
         case 'jobs':
             renderJobs();
+            setupJobsEventListeners();      // search / status / rating / sort were never wired up
             break;
         case 'internships':
             renderInternships();
+            setupInternshipsEventListeners();
             break;
         case 'companies':
             renderCompanies();
@@ -3252,11 +3296,11 @@ function renderSkillsChart() {
     };
     
     // Create chart if it doesn't exist
-    if (window.skillsChart) {
-        window.skillsChart.destroy();
+    if (window.skillsChartInstance) {
+        window.skillsChartInstance.destroy();
     }
     
-    window.skillsChart = new Chart(ctx, {
+    window.skillsChartInstance = new Chart(ctx, {
         type: 'radar',
         data: skillsData,
         options: {
@@ -4411,7 +4455,7 @@ function showToast(message, type = 'info') {
     toast.className = `toast-notification ${type}`;
     toast.innerHTML = `
         <i class="toast-icon fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
-        <span>${message}</span>
+        <span>${String(message).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</span>
         <button class="toast-close" onclick="this.parentElement.remove()">
             <i class="fas fa-times"></i>
         </button>
@@ -6790,8 +6834,9 @@ class NotificationSystem {
         // Load from localStorage
         this.loadFromStorage();
         
-        // Create sample notifications if none exist
-        if (this.notifications.length === 0) {
+        // Create sample notifications if none exist — only while the app is still showing its sample data.
+        // Once the user starts with their own data (samplesOff), an empty list stays empty instead of filling up with fake alerts.
+        if (this.notifications.length === 0 && localStorage.getItem('samplesOff') !== '1') {
             this.createSampleNotifications();
         }
         
@@ -7891,8 +7936,8 @@ function extractUserSkills() {
     const skills = [];
     
     // Extract from user profile
-    if (currentUser.title) skills.push(...currentUser.title.toLowerCase().split(' '));
-    if (currentUser.experience) skills.push(currentUser.experience);
+    if ((currentUser || {}).title) skills.push(...(currentUser || {}).title.toLowerCase().split(' '));
+    if ((currentUser || {}).experience) skills.push((currentUser || {}).experience);
     
     // Extract from job history
     mockJobs.forEach(job => {
@@ -8012,7 +8057,7 @@ function generateResumeSuggestions() {
     const suggestions = [];
     
     // Check for missing information
-    if (!currentUser.title) {
+    if (!(currentUser || {}).title) {
         suggestions.push({
             type: 'missing',
             category: 'profile',
@@ -8021,7 +8066,7 @@ function generateResumeSuggestions() {
         });
     }
     
-    if (!currentUser.experience) {
+    if (!(currentUser || {}).experience) {
         suggestions.push({
             type: 'missing',
             category: 'profile',
@@ -8155,7 +8200,7 @@ function generateCoverLetter(jobId) {
     const coverLetter = `
 Dear Hiring Manager,
 
-I am writing to express my strong interest in the ${job.title} position at ${job.company}. With my background in ${currentUser.title || 'professional development'} and ${currentUser.experience || 'relevant'} years of experience, I am confident in my ability to contribute effectively to your team.
+I am writing to express my strong interest in the ${job.title} position at ${job.company}. With my background in ${(currentUser || {}).title || 'professional development'} and ${(currentUser || {}).experience || 'relevant'} years of experience, I am confident in my ability to contribute effectively to your team.
 
 ${matchingSkills.length > 0 ? `My expertise in ${matchingSkills.slice(0, 3).join(', ')} aligns perfectly with the requirements for this role.` : 'My professional experience and skills align well with the requirements for this role.'}
 
@@ -8164,9 +8209,9 @@ I am particularly drawn to ${job.company} because of its reputation for ${job.in
 I would welcome the opportunity to discuss how my background, skills, and enthusiasm can benefit ${job.company}. Thank you for considering my application.
 
 Best regards,
-${currentUser.firstName} ${currentUser.lastName}
-${currentUser.email}
-${currentUser.phone || ''}
+${(currentUser || {}).firstName} ${(currentUser || {}).lastName}
+${(currentUser || {}).email}
+${(currentUser || {}).phone || ''}
     `.trim();
     
     return coverLetter;

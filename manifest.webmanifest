@@ -1,0 +1,20 @@
+{
+ "name": "Job Hunter",
+ "short_name": "Job Hunter",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "dir": "ltr",
+ "lang": "en",
+ "background_color": "#ffffff",
+ "theme_color": "#4f46e5",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ],
+ "description": "Track your job applications, follow-ups and interviews — saved on your device, works offline."
+}
