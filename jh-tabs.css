@@ -1,0 +1,28 @@
+/* jh-tabs: تبويبات نافذة تفاصيل الوظيفة */
+#jobDetailsModal .modal-body.jht-on { padding-top: 0 !important; padding-bottom: 0 !important; }
+.jht-bar { position: sticky; top: 0; z-index: 3; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; background: #fff; border-bottom: 1px solid #e5e7eb; margin: 0 -22px 14px; padding: 8px 22px 0; }
+.jht-tab { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: #6b7280; font: inherit; font-size: .875rem; font-weight: 600; padding: 9px 12px 10px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; border-radius: 8px 8px 0 0; }
+.jht-tab:hover { color: #111827; background: #f9fafb; }
+.jht-tab.active { color: #2563eb; border-bottom-color: #2563eb; }
+.jht-tab:focus-visible { outline: 2px solid #6366f1; outline-offset: -2px; }
+.jht-tab[hidden] { display: none; }
+.jht-badge { font-style: normal; font-size: .7rem; font-weight: 700; background: #eef2ff; color: #4338ca; border-radius: 999px; padding: 1px 7px; line-height: 1.4; }
+.jht-tab.active .jht-badge { background: #2563eb; color: #fff; }
+.jht-pane { min-width: 0; padding-bottom: 8px; }
+.jht-pane > * + * { margin-top: 14px; }
+.jht-pane[hidden] { display: none !important; }
+/* الأزرار دايمًا ظاهرة تحت */
+.job-actions.jht-actions { position: sticky; bottom: 0; z-index: 3; background: #fff; border-top: 1px solid #e5e7eb; margin: 8px -22px 0; padding: 12px 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+.job-actions.jht-actions > * { flex: 1 1 auto; justify-content: center; }
+@media (max-width: 700px) {
+  .jht-bar { margin: 0 -16px 12px; padding: 6px 16px 0; }
+  .jht-tab { padding: 8px 10px 9px; font-size: .8rem; }
+  .job-actions.jht-actions { margin: 8px -16px 0; padding: 10px 16px; }
+  .job-actions.jht-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .job-actions.jht-actions > * { font-size: .78rem; padding: 9px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+}
+body.dark-mode .jht-bar, body.dark-mode .job-actions.jht-actions { background: #1f2937; border-color: #374151; }
+body.dark-mode .jht-tab { color: #9ca3af; }
+body.dark-mode .jht-tab:hover { background: #111827; color: #e5e7eb; }
+body.dark-mode .jht-tab.active { color: #93c5fd; border-bottom-color: #60a5fa; }
+body.dark-mode .jht-badge { background: #312e81; color: #e0e7ff; }
