@@ -904,6 +904,11 @@ function updateHeader(page) {
             pageSubtitle.textContent = 'Visualize your job applications and interviews.';
             addButton.style.display = 'none';
             break;
+        case 'search':
+            pageTitle.textContent = 'Job Search';          // the header kept the previous page's title
+            pageSubtitle.textContent = 'Search job sites and browse openings';
+            addButton.style.display = 'none';
+            break;
         case 'savedJobs':
             pageTitle.textContent = 'Saved Jobs';
             pageSubtitle.textContent = 'Manage your saved job opportunities.';
@@ -2113,6 +2118,7 @@ function renderTasks() {
     const completedTasksList = document.getElementById('completedTasksList');
     const pendingEmptyState = document.getElementById('pendingEmptyState');
     const completedEmptyState = document.getElementById('completedEmptyState');
+    if (!pendingTasksList || !completedTasksList || !pendingEmptyState || !completedEmptyState) return;   // no Tasks page in this layout
     
     // Render pending tasks
     if (pendingTasks.length === 0) {
@@ -2196,15 +2202,20 @@ function setupTasksEventListeners() {
 // Utility functions
 function formatDate(dateString) {
     const date = new Date(dateString);
-    const today = new Date();
-    const diffTime = Math.abs(today - date);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    if (isNaN(date)) return dateString || '';
+    // Compare calendar days in local time; past dates said “3 days from now” because the difference was made positive
+    const day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const m = /^\d{4}-\d{2}-\d{2}$/.exec(String(dateString)) ? String(dateString).split('-').map(Number) : null;
+    const target = m ? new Date(m[0], m[1] - 1, m[2]) : day(date);
+    const diffDays = Math.round((target - day(new Date())) / 86400000);
     
     if (diffDays === 0) return 'Today';
     if (diffDays === 1) return 'Tomorrow';
-    if (diffDays < 7) return `${diffDays} days from now`;
+    if (diffDays === -1) return 'Yesterday';
+    if (diffDays > 1 && diffDays < 7) return `${diffDays} days from now`;
+    if (diffDays < -1 && diffDays > -7) return `${-diffDays} days ago`;
     
-    return date.toLocaleDateString();
+    return target.toLocaleDateString();
 }
 
 // Modal functions
@@ -8219,8 +8230,11 @@ ${(currentUser || {}).phone || ''}
 
 // Skills Assessment and Learning Recommendations
 function generateLearningRecommendations() {
-    const userSkills = extractUserSkills();
-    const allJobSkills = mockJobs.flatMap(job => extractJobSkills(job));
+    // Skills = whole requirement terms (e.g. "Node.js"), not every word of the description — it used to recommend learning "and" / "the".
+    // My skills come from Settings → Smart tools → Job match when filled in.
+    const mine = (window.JH && JH.get('mySkills')) ? String(JH.get('mySkills')).split(/[,\n]/).map(s => s.trim().toLowerCase()).filter(Boolean) : null;
+    const userSkills = mine || extractUserSkills().filter(s => !mockJobs.some(j => (j.requirements || []).some(r => String(r).toLowerCase() === s)));
+    const allJobSkills = mockJobs.flatMap(job => (job.requirements || []).map(r => String(r).trim().toLowerCase()).filter(r => r.length > 1));
     const skillFrequency = {};
     
     // Count skill frequency in job market

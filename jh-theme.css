@@ -1,0 +1,163 @@
+/* jh-theme.css — تنضيف الشكل (بيتحمّل آخر حاجة). كل اللي هنا شكل بس، من غير ما يغيّر أي سلوك. */
+
+/* ---------- الهيدر ---------- */
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.header-actions .btn-primary, .header-actions .btn-secondary, .header-actions button { white-space: nowrap; }
+@media (max-width: 700px) {
+  .header { padding: 12px 14px !important; }
+  .header-content { flex-direction: column; align-items: stretch !important; gap: 10px; }
+  .header-left { display: flex; align-items: flex-start; gap: 10px; }
+  .header-title h1 { font-size: 1.5rem !important; line-height: 1.2; }
+  .header-title p { font-size: .85rem; margin: 2px 0 0; }
+  .header-actions { justify-content: flex-start; gap: 6px; }
+  .header-actions #addButton { order: -1; flex: 1 1 100%; justify-content: center; }
+  .header-actions { justify-content: flex-start !important; width: 100%; }
+  .header-actions .auth-buttons { flex-direction: row !important; gap: 6px !important; margin-inline-start: auto; }
+  .header-actions .auth-buttons button { width: auto !important; }
+  .header-actions .btn-secondary, .header-actions .btn-primary:not(#addButton) { padding: 6px 12px; font-size: .85rem; }
+}
+
+/* ---------- كروت الأرقام: نفس الترتيب في الأربعة (الرقم يمين / الأيقونة شمال) ---------- */
+.stats-grid .stat-card { gap: 12px; align-items: flex-start; min-height: 118px; }
+.stats-grid .stat-card .stat-content { flex: 1; min-width: 0; }
+.stats-grid .stat-card .stat-icon { flex: none; order: 2; }
+.stats-grid .stat-change { font-size: .78rem; color: #6b7280; line-height: 1.35; margin-top: 4px; }
+.stats-grid .stat-number { line-height: 1.1; }
+
+/* ---------- فلاتر Jobs / Internships ---------- */
+#jobsPage .filters, #internshipsPage .filters { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
+#jobsPage .filters .search-box, #internshipsPage .filters .search-box { flex: 1 1 260px; min-width: 200px; }
+#jobsPage .filters > *:not(.search-box), #internshipsPage .filters > *:not(.search-box) { flex: none; }
+#jobsPage .filters select, #internshipsPage .filters select { min-height: 38px; }
+@media (max-width: 700px) {
+  #jobsPage .filters > *, #internshipsPage .filters > * { flex: 1 1 calc(50% - 10px) !important; min-width: 0; }
+  #jobsPage .filters > .status-filter, #jobsPage .filters > .rating-filter, #jobsPage .filters > .jhb-switch,
+  #internshipsPage .filters > [class*="filter"] { flex-basis: 100% !important; display: flex; align-items: center; gap: 8px; }
+  #jobsPage .filters > [class*="filter"] select, #internshipsPage .filters > [class*="filter"] select { flex: 1; min-width: 0; }
+  #jobsPage .jhb-switch button { flex: 1; justify-content: center; }
+  #jobsPage .filters .search-box, #internshipsPage .filters .search-box { flex-basis: 100% !important; }
+  #jobsPage .filters select, #internshipsPage .filters select { width: 100%; }
+  #jobsPage .filters .sort-btn, #internshipsPage .filters .sort-btn { justify-content: center; width: 100%; }
+}
+
+/* ---------- كارت الوظيفة ---------- */
+.job-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.job-footer .job-details { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
+.job-footer .job-salary, .job-footer .job-date { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.job-footer .job-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.job-tag { white-space: nowrap; }
+.job-title-section .job-title { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.job-card { transition: box-shadow .2s, transform .2s, border-color .2s; }
+.job-card:hover { transform: translateY(-2px); border-color: #c7d2fe; }
+
+/* ---------- صفحة البحث: السعر والتاريخ ماينكسروش ---------- */
+#searchPage .job-salary, #searchPage .job-date { white-space: nowrap; }
+#searchPage .job-footer { row-gap: 10px; }
+
+/* ---------- عناوين مكررة (الهيدر فوق بيقول نفس الكلام) ---------- */
+#savedJobsPage > .p-6 > h2:first-child, #notificationsPage .notifications-title { display: none; }
+#notificationsPage .notifications-header { justify-content: flex-end; }
+
+/* ---------- الإشعارات: الأولوية والنوع كشارات ---------- */
+.notification-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.notification-priority, .notification-type { display: inline-block; font-size: .7rem; font-weight: 600; text-transform: capitalize; border-radius: 999px; padding: 1px 8px; background: #f3f4f6; color: #4b5563; }
+.notification-priority.high { background: #fee2e2; color: #b91c1c; }
+.notification-priority.medium { background: #fef3c7; color: #92400e; }
+.notification-priority.low { background: #dcfce7; color: #166534; }
+
+/* ---------- كروت عامة ---------- */
+.chart-card, .metric-card, .company-card, .career-section, .ai-section { border-radius: 14px; }
+.chart-card canvas { max-width: 100%; }
+.empty-state { text-align: center; padding: 32px 16px; color: #6b7280; }
+
+/* ---------- موبايل: مسافات أهدى ---------- */
+@media (max-width: 700px) {
+  .page-content, .p-6 { padding: 14px !important; }
+  .stats-grid { gap: 12px !important; }
+  .stats-grid .stat-card { padding: 14px; min-height: 0; }
+  .job-card { padding: 14px !important; }
+  .job-header { align-items: flex-start; }
+  .job-meta { gap: 4px 12px; }
+  .job-meta > * { white-space: nowrap; }
+  .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .metric-card { padding: 12px !important; }
+  .metric-value { font-size: 1.5rem !important; }
+}
+
+/* ---------- الوضع الليلي ---------- */
+body.dark-mode .stats-grid .stat-change { color: #9ca3af; }
+body.dark-mode .notification-priority, body.dark-mode .notification-type { background: #374151; color: #e5e7eb; }
+body.dark-mode .notification-priority.high { background: #7f1d1d; color: #fecaca; }
+body.dark-mode .notification-priority.medium { background: #78350f; color: #fde68a; }
+body.dark-mode .notification-priority.low { background: #14532d; color: #bbf7d0; }
+body.dark-mode .job-card:hover { border-color: #4f46e5; }
+
+/* كل القوايم اللي في الفلاتر بنفس الشكل */
+.filters select { border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 10px; background: #fff; color: #374151; font: inherit; font-size: .875rem; }
+body.dark-mode .filters select { background: #1f2937; border-color: #374151; color: #e5e7eb; }
+
+/* ---------- نافذة Settings: الهيدر كان مزقوق برّه النافذة (margin سالب) فالأيقونة والعنوان والـ× كانوا مقطوعين وفيه scroll أفقي ---------- */
+#settingsModal .modal-content.settings-modal { padding: 0 !important; overflow-x: hidden; overflow-y: auto; max-height: 90vh; }
+#settingsModal .settings-modal .modal-header { margin: 0 !important; padding: 20px 24px !important; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 2; border-radius: 12px 12px 0 0; }
+#settingsModal .settings-modal .header-content { flex-direction: row !important; align-items: center !important; gap: 14px; min-width: 0; padding: 0 !important; }
+#settingsModal .settings-modal .header-icon { flex: none; width: 46px; height: 46px; color: #fff; }
+#settingsModal .settings-modal .header-text h2 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 2px; color: #fff; }
+#settingsModal .settings-modal .header-text p { color: #fff; }
+#settingsModal .modal-close { flex: none; width: 38px; height: 38px; border-radius: 10px; border: 0; background: rgba(255,255,255,.2); color: #fff; font-size: 1.05rem; display: grid; place-items: center; cursor: pointer; position: static !important; }
+#settingsModal .modal-close:hover { background: rgba(255,255,255,.35); }
+#settingsModal .settings-content { padding: 20px 24px 24px !important; }
+#settingsModal .settings-tabs { flex-wrap: wrap; position: sticky; top: 86px; z-index: 1; }
+#settingsModal .tab-btn { flex: 1 1 auto; white-space: nowrap; padding: 10px 12px; }
+#settingsModal .setting-item select, #settingsModal .settings-panel select { border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 10px; background: #fff; min-width: 160px; font: inherit; }
+#settingsModal .setting-item { gap: 16px; }
+@media (max-width: 700px) {
+  #settingsModal .modal-content.settings-modal { width: 100% !important; max-height: 100vh; border-radius: 0; }
+  #settingsModal .settings-modal .modal-header { border-radius: 0; padding: 14px 16px !important; }
+  #settingsModal .settings-modal .header-text h2 { font-size: 1.2rem; }
+  #settingsModal .settings-modal .header-text p { font-size: .8rem; }
+  #settingsModal .settings-content { padding: 14px !important; }
+  #settingsModal .settings-tabs { top: 74px; flex-direction: row !important; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #settingsModal .modal-content.settings-modal { margin: 0 !important; left: 0; }
+  #settingsModal .tab-btn { flex: none; }
+  #settingsModal .setting-item { flex-wrap: wrap; }
+  #settingsModal .setting-item select { min-width: 0; width: 100%; }
+}
+body.dark-mode #settingsModal .setting-item select, body.dark-mode #settingsModal .settings-panel select { background: #1f2937; border-color: #374151; color: #e5e7eb; }
+
+/* ---------- كل النوافذ: العنوان كان لازق في حرف النافذة من غير مسافات ---------- */
+.modal .modal-content:not(.settings-modal) > .modal-header { padding: 18px 22px 14px; margin: 0; border-bottom: 1px solid #eef0f3; align-items: center; position: sticky; top: 0; background: inherit; z-index: 2; }
+.modal .modal-content:not(.settings-modal) > .modal-header h2 { font-size: 1.3rem; margin: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.modal .modal-content:not(.settings-modal) > .modal-header .modal-close { flex: none; width: 36px; height: 36px; border-radius: 10px; border: 0; background: #f3f4f6; color: #4b5563; display: grid; place-items: center; cursor: pointer; }
+.modal .modal-content:not(.settings-modal) > .modal-header .modal-close:hover { background: #e5e7eb; color: #111827; }
+.modal .modal-content:not(.settings-modal) > form,
+.modal .modal-content:not(.settings-modal) > .modal-form,
+.modal .modal-content:not(.settings-modal) > .auth-form,
+.modal .modal-content:not(.settings-modal) > div:not(.modal-header):not(.modal-body):not(.modal-footer):not(.modal-actions) { padding: 18px 22px 22px; }
+.modal .modal-content:not(.settings-modal) > .modal-body { padding: 18px 22px 22px; }
+.modal .modal-content .form-group { margin-bottom: 14px; }
+.modal .modal-content .form-group label { display: block; font-weight: 600; font-size: .85rem; color: #374151; margin-bottom: 6px; }
+.modal .modal-content .form-group input, .modal .modal-content .form-group select, .modal .modal-content .form-group textarea { width: 100%; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: 8px; padding: 9px 11px; font: inherit; font-size: .9rem; background: #fff; }
+.modal .modal-content .form-group input:focus, .modal .modal-content .form-group select:focus, .modal .modal-content .form-group textarea:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+@media (max-width: 700px) {
+  .modal { padding: 0 !important; }
+  .modal .modal-content:not(.settings-modal) { width: 100% !important; max-width: 100% !important; max-height: 92vh; border-radius: 16px 16px 0 0; margin: auto 0 0 !important; }
+  .modal .modal-content:not(.settings-modal) > .modal-header { padding: 14px 16px 12px; }
+  .modal .modal-content:not(.settings-modal) > form,
+  .modal .modal-content:not(.settings-modal) > .modal-body,
+  .modal .modal-content:not(.settings-modal) > div:not(.modal-header):not(.modal-footer):not(.modal-actions) { padding: 14px 16px 18px; }
+}
+body.dark-mode .modal .modal-content:not(.settings-modal) > .modal-header { border-color: #374151; }
+body.dark-mode .modal .modal-content:not(.settings-modal) > .modal-header .modal-close { background: #374151; color: #e5e7eb; }
+body.dark-mode .modal .modal-content .form-group input, body.dark-mode .modal .modal-content .form-group select, body.dark-mode .modal .modal-content .form-group textarea { background: #1f2937; border-color: #374151; color: #e5e7eb; }
+body.dark-mode .modal .modal-content .form-group label { color: #d1d5db; }
+
+/* ---------- الوضع الليلي: نصوص كانت غامقة على خلفية غامقة (مش باينة) ---------- */
+body.dark-mode .job-title, body.dark-mode .company-card h3, body.dark-mode .calendar-section h3, body.dark-mode #calendarPage h3,
+body.dark-mode .page h2, body.dark-mode .page h3, body.dark-mode .page h4, body.dark-mode .page h5,
+body.dark-mode .ai-section label, body.dark-mode .ai-section p, body.dark-mode .ai-section li, body.dark-mode .ai-section strong,
+body.dark-mode .career-section p, body.dark-mode .career-section li, body.dark-mode .career-section label { color: #e5e7eb; }
+body.dark-mode .step-status, body.dark-mode .demand-badge, body.dark-mode .status-badge, body.dark-mode .confidence, body.dark-mode .applied-date { color: #e5e7eb; background-color: #374151; }
+body.dark-mode .stat-label, body.dark-mode .notification-time { color: #9ca3af; }
+.task-priority { color: #92400e; }
+body.dark-mode .skills-chart-container, body.dark-mode .learning-card, body.dark-mode .prediction-card, body.dark-mode #calendarPage .calendar-header, body.dark-mode #calendarPage [class*="calendar"] > div:first-child { background: #1f2937; border-color: #374151; }
+body.dark-mode .notification-item .notification-time { color: #9ca3af; }

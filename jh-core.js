@@ -77,7 +77,7 @@
       ] }
     ];
   }
-  function allGroups() { return kitGroups().concat(groups).concat([{ id: 'jh-ui', title: T('الواجهة', 'Interface'), icon: 'fa-sliders-h', items: [{ key: 'fab', type: 'toggle', default: true, label: T('زرار ⚙ العايم', 'Floating ⚙ button'), hint: T('اختصار للمظهر والنسخة الاحتياطية والتثبيت', 'Shortcut to appearance, backup and install') }] }]); }
+  function allGroups() { return kitGroups().concat(groups).concat([{ id: 'jh-ui', title: T('الواجهة', 'Interface'), icon: 'fa-sliders-h', items: [{ key: 'fab', type: 'toggle', default: false, label: T('زرار ⚙ العايم', 'Floating ⚙ button'), hint: T('اختصار للمظهر والنسخة الاحتياطية والتثبيت', 'Shortcut to appearance, backup and install') }] }]); }
   function val(g, it) { return g.kit ? Kit.get(it.key) : get(it.key); }
   function renderTools() {
     var p = $('tools-panel'); if (!p) return;
@@ -110,7 +110,7 @@
     done();
   }
   function applyFab() { var h = $('kit-host'), f = h && h.shadowRoot && h.shadowRoot.querySelector('.fab'); if (f) f.style.display = get('fab') === false ? 'none' : ''; }
-  defs.fab = true;
+  defs.fab = false;   // الزرار العايم كان بيغطي المحتوى؛ نفس الإعدادات في Settings ← Smart tools
   function buildTab() {
     var tabs = document.querySelector('#settingsModal .settings-tabs'), panels = document.querySelector('#settingsModal .settings-panels'); if (!tabs || !panels || $('tools-panel')) return;
     var b = document.createElement('button'); b.className = 'tab-btn'; b.type = 'button'; b.dataset.tab = 'tools'; b.id = 'jh-tools-tab'; b.innerHTML = '<i class="fas fa-magic"></i> ' + T('أدوات ذكية', 'Smart tools');
