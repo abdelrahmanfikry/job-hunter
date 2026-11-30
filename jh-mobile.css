@@ -1,0 +1,113 @@
+/* jh-mobile.css — شريط التبويبات، زرار الإضافة، السحب، الهيدر المضغوط، والنوافذ كـ bottom sheet (موبايل بس) */
+#jh-tabbar, #jh-fab-add, #jh-more-btn, #jh-more-menu, #jh-undo, #jh-swipe-hint { display: none; }
+
+@media (max-width: 768px) {
+  /* ---------- شريط التبويبات ---------- */
+  body.jhm-tabbar #jh-tabbar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1500;
+    background: var(--surface, #fff); border-top: 1px solid var(--line, #e3e6ee);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -6px 18px -12px rgba(28, 37, 65, .35);
+  }
+  #jh-tabbar button {
+    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: 0; background: none; color: var(--muted, #69738a); font: inherit; font-size: .68rem; font-weight: 500;
+    padding: 6px 2px 5px; border-radius: 10px; position: relative; cursor: pointer; min-height: 52px;
+  }
+  #jh-tabbar button i { font-size: 1.1rem; }
+  #jh-tabbar button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #jh-tabbar button.on { color: var(--ink, #1c2541); font-weight: 700; }
+  #jh-tabbar button.on::before { content: ''; position: absolute; top: -4px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--marigold, #f5a524); }
+  #jh-tabbar button:focus-visible { outline: 2px solid var(--primary, #4338ca); outline-offset: -2px; }
+
+  /* المحتوى والتنبيهات مايتغطوش */
+  body.jhm-tabbar .main-content { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  body.jhm-tabbar .toast-notification { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; right: 12px !important; left: 12px !important; max-width: none !important; min-width: 0 !important; }
+
+  /* ---------- زرار الإضافة العايم (الرئيسية + الوظايف) ---------- */
+  body.jhm-tabbar[data-jhm-page="dashboard"] #jh-fab-add,
+  body.jhm-tabbar[data-jhm-page="jobs"] #jh-fab-add {
+    display: grid; place-items: center; position: fixed; z-index: 1501;
+    inset-inline-end: 16px; bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    width: 54px; height: 54px; border-radius: 16px; border: 0;
+    background: var(--primary, #4338ca); color: #fff; font-size: 1.2rem; cursor: pointer;
+    box-shadow: 0 10px 24px -8px rgba(67, 56, 202, .6);
+  }
+  #jh-fab-add:active { transform: scale(.96); }
+  body.jhm-tabbar[data-jhm-page="jobs"] #addButton, body.jhm-tabbar[data-jhm-page="dashboard"] #addButton { display: none !important; }
+  body.jhm-tabbar[data-jhm-page="jobs"] #jobsGrid { padding-bottom: 64px; }
+
+  /* ---------- الهيدر المضغوط ---------- */
+  body.jhm-compact .header { position: sticky; top: 0; z-index: 1400; padding: 10px 14px !important; transition: padding .2s; }
+  body.jhm-compact .header-content { flex-direction: row !important; align-items: center !important; flex-wrap: nowrap; gap: 8px; }
+  body.jhm-compact .header-left { flex: 1 1 auto; min-width: 0; align-items: center !important; }
+  body.jhm-compact .header-title { min-width: 0; }
+  body.jhm-compact .header-title h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: font-size .2s; }
+  body.jhm-compact .header-actions { width: auto !important; flex: none; flex-wrap: nowrap; gap: 6px; }
+  body.jhm-compact .header-actions > *:not(#addButton):not(#jh-more-btn) { display: none !important; }
+  body.jhm-compact .header-actions #addButton { flex: none !important; order: 0 !important; padding: 8px 12px; font-size: .85rem; }
+  body.jhm-compact #jh-more-btn { display: grid; place-items: center; width: 40px; height: 40px; position: relative; }
+  #jh-more-btn .jhm-dot { position: absolute; top: 8px; inset-inline-end: 8px; width: 8px; height: 8px; border-radius: 50%; background: #e11d48; }
+  body.jhm-compact.jhm-scrolled .header { box-shadow: 0 6px 16px -12px rgba(28, 37, 65, .5); }
+  body.jhm-compact.jhm-scrolled .header-title h1 { font-size: 1.1rem !important; }
+  body.jhm-compact.jhm-scrolled .header-title p { display: none; }
+
+  body.jhm-compact #jh-more-menu:not([hidden]) {
+    display: block; position: fixed; z-index: 1600; top: 58px; inset-inline-end: 12px; min-width: 210px;
+    background: var(--surface, #fff); border: 1px solid var(--line, #e3e6ee); border-radius: 12px; padding: 6px;
+    box-shadow: 0 18px 40px -16px rgba(28, 37, 65, .45);
+  }
+  #jh-more-menu button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; font: inherit; font-size: .92rem; color: var(--text, #2b3550); padding: 11px 12px; border-radius: 8px; text-align: start; cursor: pointer; }
+  #jh-more-menu button i { width: 18px; color: var(--muted, #69738a); text-align: center; }
+  #jh-more-menu button:hover, #jh-more-menu button:focus-visible { background: #f1f3f8; outline: none; }
+
+  /* ---------- سحب الكروت ---------- */
+  #jobsGrid .job-card { touch-action: pan-y; }
+  #jobsGrid .job-card.jhm-swiping { transition: none; z-index: 2; box-shadow: 0 10px 24px -12px rgba(28, 37, 65, .45); }
+  #jobsGrid .job-card:not(.jhm-swiping) { transition: transform .22s ease; }
+  #jobsGrid .job-card[data-jhm-swipe="next"] { background: linear-gradient(90deg, #ecfdf5, var(--surface, #fff) 55%); }
+  #jobsGrid .job-card[data-jhm-swipe="reject"] { background: linear-gradient(270deg, #fff1f2, var(--surface, #fff) 55%); }
+  html[dir="rtl"] #jobsGrid .job-card[data-jhm-swipe="next"] { background: linear-gradient(270deg, #ecfdf5, var(--surface, #fff) 55%); }
+  html[dir="rtl"] #jobsGrid .job-card[data-jhm-swipe="reject"] { background: linear-gradient(90deg, #fff1f2, var(--surface, #fff) 55%); }
+  #jobsGrid .job-card.jhm-armed[data-jhm-swipe="next"] { outline: 2px solid #059669; }
+  #jobsGrid .job-card.jhm-armed[data-jhm-swipe="reject"] { outline: 2px solid #e11d48; }
+
+  body.jhm-mobile #jh-swipe-hint { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #eceaff; border: 1px solid #d7d3fb; color: var(--ink, #1c2541); font-size: .85rem; line-height: 1.4; }
+  #jh-swipe-hint i { color: var(--primary, #4338ca); }
+  #jh-swipe-hint span { flex: 1; min-width: 0; }
+  #jh-swipe-hint button { flex: none; border: 0; background: var(--primary, #4338ca); color: #fff; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: .8rem; font-weight: 600; }
+
+  #jh-undo.show:not([hidden]) {
+    display: flex; align-items: center; gap: 12px; position: fixed; z-index: 1700; left: 12px; right: 12px;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)); padding: 12px 14px; border-radius: 12px;
+    background: var(--ink, #1c2541); color: #fff; font-size: .9rem; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .6);
+  }
+  body:not(.jhm-tabbar) #jh-undo.show { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  /* زرار الإضافة ظاهر في الرئيسية والوظايف: الشريط مايغطيهوش */
+  body.jhm-tabbar[data-jhm-page="dashboard"] #jh-undo.show, body.jhm-tabbar[data-jhm-page="jobs"] #jh-undo.show { inset-inline-end: 82px; }
+  #jh-undo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #jh-undo button { flex: none; border: 0; background: none; color: var(--marigold, #f5a524); font: inherit; font-weight: 700; padding: 4px 6px; cursor: pointer; }
+
+  /* ---------- النوافذ: مقبض السحب ---------- */
+  .modal .modal-content { position: relative; }
+  .modal .modal-content::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 4px; background: #cfd4df; margin: 8px auto 0; position: sticky; top: 6px; z-index: 5; }
+  #settingsModal .modal-content::before { background: rgba(255, 255, 255, .55); position: absolute; left: 50%; margin-left: -20px; top: 6px; }
+  .modal .modal-content.jhm-drag { transition: none !important; }
+  .modal .modal-content:not(.jhm-drag) { transition: transform .2s ease; }
+}
+
+/* ---------- الوضع الليلي ---------- */
+body.dark-mode #jh-tabbar { background: #141a2e; border-color: #2a3150; }
+body.dark-mode #jh-tabbar button { color: #98a0b8; }
+body.dark-mode #jh-tabbar button.on { color: #fff; }
+body.dark-mode #jh-more-menu { background: #1a2036; border-color: #2a3150; }
+body.dark-mode #jh-more-menu button { color: #d6dbea; }
+body.dark-mode #jh-more-menu button:hover, body.dark-mode #jh-more-menu button:focus-visible { background: #252c47; }
+body.dark-mode #jh-swipe-hint { background: #232060; border-color: #36318a; color: #e6e4ff; }
+body.dark-mode #jobsGrid .job-card[data-jhm-swipe="next"] { background: linear-gradient(90deg, #0b3b2e, var(--surface) 55%); }
+body.dark-mode #jobsGrid .job-card[data-jhm-swipe="reject"] { background: linear-gradient(270deg, #4a1020, var(--surface) 55%); }
+body.dark-mode .modal .modal-content::before { background: #3a4366; }
+
+@media (prefers-reduced-motion: reduce) {
+  #jobsGrid .job-card, .modal .modal-content, .header, .header-title h1 { transition: none !important; }
+}

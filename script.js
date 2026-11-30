@@ -952,9 +952,9 @@ function renderActivities() {
                 <i class="fas ${item.icon}"></i>
             </div>
             <div class="timeline-content">
-                <h4>${item.title}</h4>
-                <p>${item.description}</p>
-                <span class="timeline-time">${item.time}</span>
+                <h4>${String(item.title ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</h4>
+                <p>${String(item.description ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</p>
+                <span class="timeline-time">${String(item.time ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</span>
             </div>
         </div>
     `).join('');
@@ -4141,8 +4141,8 @@ function renderTimeline() {
         <div class="timeline-item">
             <div class="timeline-date">${formatDate(event.date)}</div>
             <div class="timeline-content">
-                <h4 class="timeline-title">${event.title}</h4>
-                <p class="timeline-description">${event.description}</p>
+                <h4 class="timeline-title">${String(event.title ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</h4>
+                <p class="timeline-description">${String(event.description ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</p>
             </div>
         </div>
     `).join('');

@@ -1,0 +1,108 @@
+/* jh-home.css — الرئيسية: «النهارده» + شريط المراحل + الترتيب (CSS order، من غير تحريك الـDOM) */
+
+/* ---------- الترتيب ---------- */
+#dashboardPage[data-home]:not([style*="none"]) { display: flex !important; flex-direction: column; gap: 16px; }
+#dashboardPage[data-home] > * { margin-top: 0 !important; margin-bottom: 0 !important; min-width: 0; }
+#dashboardPage [data-hb-off] { display: none !important; }
+#dashboardPage[data-home="focus"] > [data-hb="demo"],     #dashboardPage[data-home="compact"] > [data-hb="demo"]     { order: 0; }
+#dashboardPage[data-home="focus"] > [data-hb="today"],    #dashboardPage[data-home="compact"] > [data-hb="today"]    { order: 1; }
+#dashboardPage[data-home="focus"] > [data-hb="ribbon"],   #dashboardPage[data-home="compact"] > [data-hb="ribbon"]   { order: 2; }
+#dashboardPage[data-home="focus"] > [data-hb="stats"],    #dashboardPage[data-home="compact"] > [data-hb="stats"]    { order: 3; }
+#dashboardPage[data-home="focus"] > [data-hb="upcoming"] { order: 4; }
+#dashboardPage[data-home="focus"] > [data-hb="offers"]   { order: 5; }
+#dashboardPage[data-home="focus"] > [data-hb="quick"]    { order: 6; }
+#dashboardPage[data-home="focus"] > [data-hb="plus"]     { order: 7; }
+#dashboardPage[data-home="focus"] > [data-hb="content"]  { order: 8; }
+#dashboardPage[data-home="focus"] > [data-hb="pipeline"] { order: 9; }
+#dashboardPage[data-home="focus"] > [data-hb="other"], #dashboardPage[data-home="compact"] > [data-hb="other"] { order: 10; }
+/* «زي الأول»: ترتيب الصفحة القديم، و«النهارده» والشريط بعد اللافتة */
+#dashboardPage[data-home="classic"] > [data-hb="demo"] { order: 0; }
+#dashboardPage[data-home="classic"] > [data-hb="today"] { order: 1; }
+#dashboardPage[data-home="classic"] > [data-hb="ribbon"] { order: 2; }
+#dashboardPage[data-home="classic"] > :not([data-hb="demo"]):not([data-hb="today"]):not([data-hb="ribbon"]) { order: 3; }
+/* المتابعات اتنقلت لـ«النهارده» */
+#dashboardPage[data-today] #jh-plus .jh-follow { display: none; }
+#dashboardPage #jh-plus:not(:has(> :not(.jh-follow))) { display: none; }
+#dashboardPage[data-today] #jh-plus:has(> .jh-saved) { display: block; padding: 0; border: 0; background: none; }
+.content-grid[data-cols="1"] { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* ---------- «النهارده» ---------- */
+#jh-today { background: var(--surface, #fff); border: 1px solid var(--line, #e3e6ee); border-radius: 12px; padding: 18px 20px; }
+#jh-today:empty { display: none; }
+#jh-today > header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+#jh-today > header > div { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+#jh-today h2 { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--ink, #1c2541); letter-spacing: -.01em; }
+.jh-t-date { color: var(--muted, #69738a); font-size: .88rem; }
+.jh-t-count { color: var(--muted, #69738a); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.jh-t-list { list-style: none; margin: 0; padding: 0; }
+.jh-t-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line, #e3e6ee); }
+.jh-t-row:first-child { border-top: 0; }
+.jh-t-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--st-saved, #64748b); }
+.jh-t-dot.st-applied { background: var(--st-applied, #4338ca); }
+.jh-t-dot.st-interview { background: var(--st-interview, #d97706); }
+.jh-t-dot.st-offer { background: var(--st-offer, #059669); }
+.jh-t-dot.st-rejected { background: var(--st-rejected, #e11d48); }
+.jh-t-dot.st-goal { background: transparent; border: 2px solid var(--marigold, #f5a524); }
+.jh-t-txt { flex: 1; min-width: 0; }
+.jh-t-txt p { margin: 0; color: var(--text, #2b3550); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.jh-t-txt small { display: block; color: var(--muted, #69738a); font-size: .8rem; margin-top: 1px; overflow-wrap: anywhere; }
+.jh-t-acts { flex: none; display: flex; gap: 6px; align-items: center; }
+.jh-t-main, .jh-t-sec, .jh-t-all { font: inherit; font-size: .82rem; border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+.jh-t-main { background: var(--primary, #4338ca); border: 1px solid var(--primary, #4338ca); color: #fff; font-weight: 600; }
+.jh-t-main:hover { background: var(--primary-2, #3730a3); }
+.jh-t-sec { background: transparent; border: 1px solid var(--line, #e3e6ee); color: var(--text, #2b3550); }
+.jh-t-sec:hover { border-color: #c9cee0; }
+.jh-t-all { margin-top: 6px; background: none; border: 0; color: var(--primary, #4338ca); padding: 6px 0; font-weight: 600; }
+.jh-t-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.jh-t-empty p { margin: 0; color: var(--muted, #69738a); }
+.jh-t-empty p b { color: var(--text, #2b3550); }
+
+/* ---------- شريط المراحل ---------- */
+#jh-ribbon { background: var(--surface, #fff); border: 1px solid var(--line, #e3e6ee); border-radius: 12px; padding: 16px 20px; }
+#jh-ribbon > header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+#jh-ribbon h2 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--ink, #1c2541); }
+#jh-ribbon > header span { color: var(--muted, #69738a); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.jh-r-bar { display: flex; height: 40px; border-radius: 10px; overflow: hidden; gap: 3px; }
+.jh-r-bar.empty { background: #eef0f5; }
+.jh-r-seg { flex-basis: 0; min-width: 0; border: 0; padding: 0 10px; color: #fff; font: inherit; font-weight: 700; display: flex; align-items: center; justify-content: flex-start; cursor: pointer; font-variant-numeric: tabular-nums; transition: filter .15s; }
+.jh-r-seg.zero { display: none; }
+.jh-r-seg:hover, .jh-r-seg:focus-visible { filter: brightness(1.12); }
+.jh-r-seg.st-saved { background: var(--st-saved, #64748b); }
+.jh-r-seg.st-applied { background: var(--st-applied, #4338ca); }
+.jh-r-seg.st-interview { background: var(--st-interview, #d97706); }
+.jh-r-seg.st-offer { background: var(--st-offer, #059669); }
+.jh-r-seg.st-rejected { background: var(--st-rejected, #e11d48); }
+.jh-r-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; }
+.jh-r-key { background: none; border: 0; padding: 2px 0; font: inherit; font-size: .85rem; color: var(--text, #2b3550); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.jh-r-key b { font-variant-numeric: tabular-nums; }
+.jh-r-key:hover { color: var(--primary, #4338ca); }
+.jh-r-key i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.jh-r-key i.st-saved { background: var(--st-saved, #64748b); } .jh-r-key i.st-applied { background: var(--st-applied, #4338ca); }
+.jh-r-key i.st-interview { background: var(--st-interview, #d97706); } .jh-r-key i.st-offer { background: var(--st-offer, #059669); }
+.jh-r-key i.st-rejected { background: var(--st-rejected, #e11d48); }
+.jh-r-conv { margin: 8px 0 0; color: var(--muted, #69738a); font-size: .82rem; display: flex; flex-wrap: wrap; gap: 2px 8px; }
+
+/* ---------- موبايل ---------- */
+@media (max-width: 700px) {
+  #jh-today, #jh-ribbon { padding: 14px; }
+  .jh-t-row { flex-wrap: wrap; align-items: flex-start; }
+  .jh-t-dot { margin-top: 6px; }
+  .jh-t-txt { flex-basis: calc(100% - 24px); }
+  .jh-t-acts { width: 100%; padding-inline-start: 22px; }
+  .jh-t-main { flex: 1; text-align: center; }
+  .jh-r-seg { padding: 0 6px; font-size: .85rem; }
+  /* كروت الأرقام اتنين جنب بعض بدل عمود طويل */
+  #dashboardPage[data-home] .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  #dashboardPage[data-home] .stats-grid .stat-card { padding: 12px; }
+  #dashboardPage[data-home] .stats-grid .stat-icon { display: none; }
+  #dashboardPage[data-home] .stats-grid .stat-number { font-size: 1.6rem; }
+}
+
+/* ---------- الوضع الليلي ---------- */
+body.dark-mode #jh-today, body.dark-mode #jh-ribbon { background: var(--surface); border-color: var(--line); }
+body.dark-mode #jh-today h2, body.dark-mode #jh-ribbon h2 { color: #eef1fa; }
+body.dark-mode .jh-t-txt p, body.dark-mode .jh-t-empty p b, body.dark-mode .jh-r-key, body.dark-mode .jh-t-sec { color: #d6dbea; }
+body.dark-mode .jh-t-sec { border-color: var(--line); }
+body.dark-mode .jh-t-all, body.dark-mode .jh-r-key:hover { color: #a5b4fc; }
+body.dark-mode .jh-r-bar.empty { background: #222944; }
+@media (prefers-reduced-motion: reduce) { .jh-r-seg { transition: none; } }
