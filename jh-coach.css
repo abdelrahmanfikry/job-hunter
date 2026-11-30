@@ -1,20 +1,20 @@
 /* jh-coach: تحليل السيرة + سكريبتات التفاوض */
-.jhc-res { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-top: 12px; }
+.jhc-res { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; background: #f6f7fb; border: 1px solid #e3e6ee; border-radius: 12px; padding: 14px; margin-top: 12px; }
 .jhc-res.err { display: block; }
-.jhc-res textarea { width: 100%; box-sizing: border-box; margin: 8px 0; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px; font: inherit; }
+.jhc-res textarea { width: 100%; box-sizing: border-box; margin: 8px 0; border: 1px solid #cfd4df; border-radius: 8px; padding: 8px; font: inherit; }
 .jhc-score { --p: 0; width: 84px; height: 84px; flex: none; border-radius: 50%; display: grid; place-content: center; text-align: center;
-  background: radial-gradient(closest-side, #fff 78%, transparent 80%), conic-gradient(#6366f1 calc(var(--p) * 1%), #e5e7eb 0); }
-.jhc-score b { font-size: 1.5rem; line-height: 1; } .jhc-score small { color: #6b7280; }
+  background: radial-gradient(closest-side, #fff 78%, transparent 80%), conic-gradient(#6366f1 calc(var(--p) * 1%), #e3e6ee 0); }
+.jhc-score b { font-size: 1.5rem; line-height: 1; } .jhc-score small { color: #69738a; }
 .jhc-body { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
 .jhc-body p { margin: 4px 0; }
 .jhc-chip { display: inline-block; background: #eef2ff; color: #4338ca; border-radius: 999px; padding: 1px 8px; margin: 2px 0; font-size: .8rem; }
 .jhc-tips { margin: 8px 0; padding-inline-start: 18px; } .jhc-tips li { margin: 3px 0; } .jhc-tips li.ok { color: #047857; list-style: none; }
-.jhc-note { color: #6b7280; font-size: .8rem; }
-.jhc-file { color: #374151; }
-.jhc-script { border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; background: #fff; }
+.jhc-note { color: #69738a; font-size: .8rem; }
+.jhc-file { color: #3a4560; }
+.jhc-script { border: 1px solid #e3e6ee; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; background: #fff; }
 .jhc-script summary { cursor: pointer; font-weight: 600; }
-.jhc-script pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .9rem; background: #f9fafb; border-radius: 8px; padding: 10px; margin: 8px 0; }
+.jhc-script pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .9rem; background: #f6f7fb; border-radius: 8px; padding: 10px; margin: 8px 0; }
 #chatMessages .message-content p { white-space: normal; overflow-wrap: anywhere; }
-body.dark-mode .jhc-res, body.dark-mode .jhc-script, body.dark-mode .jhc-script pre { background: #1f2937; border-color: #374151; color: #e5e7eb; }
-body.dark-mode .jhc-score { background: radial-gradient(closest-side, #1f2937 78%, transparent 80%), conic-gradient(#818cf8 calc(var(--p) * 1%), #374151 0); }
+body.dark-mode .jhc-res, body.dark-mode .jhc-script, body.dark-mode .jhc-script pre { background: #1f2937; border-color: #3a4560; color: #e3e6ee; }
+body.dark-mode .jhc-score { background: radial-gradient(closest-side, #1f2937 78%, transparent 80%), conic-gradient(#818cf8 calc(var(--p) * 1%), #3a4560 0); }
 body.dark-mode .jhc-chip { background: #312e81; color: #e0e7ff; }

@@ -1,31 +1,31 @@
 /* jh-cmd: البحث السريع (Ctrl+K) + الاختصارات */
 .jhk-wrap { position: fixed; inset: 0; z-index: 2600; background: rgba(15, 23, 42, .45); display: flex; justify-content: center; align-items: flex-start; padding: 10vh 16px 16px; }
 .jhk-wrap[hidden] { display: none; }
-.jhk-panel { width: 100%; max-width: 620px; max-height: 72vh; display: flex; flex-direction: column; background: #fff; color: #111827; border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .25); overflow: hidden; }
+.jhk-panel { width: 100%; max-width: 620px; max-height: 72vh; display: flex; flex-direction: column; background: #fff; color: #1c2541; border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .25); overflow: hidden; }
 .jhk-top { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #eef0f3; }
-.jhk-top > i { color: #9ca3af; }
+.jhk-top > i { color: #98a0b3; }
 .jhk-top input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 1rem; background: transparent; color: inherit; padding: 4px 0; }
-.jhk-x { border: 1px solid #e5e7eb; background: #f9fafb; color: #6b7280; border-radius: 6px; font-size: .72rem; padding: 3px 7px; cursor: pointer; }
+.jhk-x { border: 1px solid #e3e6ee; background: #f6f7fb; color: #69738a; border-radius: 6px; font-size: .72rem; padding: 3px 7px; cursor: pointer; }
 .jhk-list { overflow-y: auto; padding: 6px; flex: 1; }
-.jhk-g { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #9ca3af; padding: 8px 10px 4px; }
+.jhk-g { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #98a0b3; padding: 8px 10px 4px; }
 .jhk-item { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 9px; cursor: pointer; }
-.jhk-item > i { width: 18px; text-align: center; color: #6b7280; flex: none; }
+.jhk-item > i { width: 18px; text-align: center; color: #69738a; flex: none; }
 .jhk-item.on { background: #eef2ff; }
 .jhk-item.on > i { color: #4f46e5; }
 .jhk-t { display: flex; flex-direction: column; min-width: 0; }
 .jhk-t b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.jhk-t small { color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jhk-t small { color: #69738a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jhk-t mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; }
-.jhk-empty { padding: 26px 12px; text-align: center; color: #6b7280; overflow-wrap: anywhere; }
-.jhk-foot { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 14px; border-top: 1px solid #eef0f3; color: #6b7280; font-size: .75rem; }
+.jhk-empty { padding: 26px 12px; text-align: center; color: #69738a; overflow-wrap: anywhere; }
+.jhk-foot { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 14px; border-top: 1px solid #eef0f3; color: #69738a; font-size: .75rem; }
 .jhk-hint { margin-inline-start: auto; }
-.jhk-wrap kbd, .jhk-btn kbd { display: inline-block; min-width: 18px; text-align: center; font: 600 .7rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid #d1d5db; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: #fff; color: #374151; margin: 0 1px; }
+.jhk-wrap kbd, .jhk-btn kbd { display: inline-block; min-width: 18px; text-align: center; font: 600 .7rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid #cfd4df; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: #fff; color: #3a4560; margin: 0 1px; }
 .jhk-help { max-width: 520px; }
 .jhk-help .jhk-top { justify-content: space-between; }
 .jhk-keys { padding: 8px 14px 14px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; }
 .jhk-keys > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #eef0f3; font-size: .85rem; }
 .jhk-off { margin: 10px 14px 0; color: #92400e; background: #fef3c7; border-radius: 8px; padding: 6px 10px; font-size: .85rem; }
-.jhk-btn { display: inline-flex !important; align-items: center; gap: 6px; width: auto !important; padding: 6px 10px !important; border: 1px solid #e5e7eb !important; border-radius: 9px !important; background: #f9fafb !important; color: #6b7280 !important; font-size: .85rem; }
+.jhk-btn { display: inline-flex !important; align-items: center; gap: 6px; width: auto !important; padding: 6px 10px !important; border: 1px solid #e3e6ee !important; border-radius: 9px !important; background: #f6f7fb !important; color: #69738a !important; font-size: .85rem; }
 .jhk-btn:hover { border-color: #c7d2fe !important; color: #4338ca !important; }
 body.jhk-open { overflow: hidden; }
 @media (max-width: 700px) {
@@ -36,12 +36,12 @@ body.jhk-open { overflow: hidden; }
   .jhk-item { padding: 12px 10px; }
   .jhk-keys { grid-template-columns: 1fr; }
 }
-body.dark-mode .jhk-panel { background: #1f2937; color: #e5e7eb; }
-body.dark-mode .jhk-top, body.dark-mode .jhk-foot { border-color: #374151; }
+body.dark-mode .jhk-panel { background: #1f2937; color: #e3e6ee; }
+body.dark-mode .jhk-top, body.dark-mode .jhk-foot { border-color: #3a4560; }
 body.dark-mode .jhk-item.on { background: #312e81; }
 body.dark-mode .jhk-item.on > i { color: #c7d2fe; }
-body.dark-mode .jhk-t small, body.dark-mode .jhk-foot, body.dark-mode .jhk-empty { color: #9ca3af; }
+body.dark-mode .jhk-t small, body.dark-mode .jhk-foot, body.dark-mode .jhk-empty { color: #98a0b3; }
 body.dark-mode .jhk-t mark { background: #92400e; color: #fff; }
-body.dark-mode .jhk-wrap kbd, body.dark-mode .jhk-btn kbd, body.dark-mode .jhk-x { background: #374151; border-color: #4b5563; color: #e5e7eb; }
-body.dark-mode .jhk-btn { background: #374151 !important; border-color: #4b5563 !important; color: #e5e7eb !important; }
-body.dark-mode .jhk-keys > div { border-color: #374151; }
+body.dark-mode .jhk-wrap kbd, body.dark-mode .jhk-btn kbd, body.dark-mode .jhk-x { background: #3a4560; border-color: #4c566e; color: #e3e6ee; }
+body.dark-mode .jhk-btn { background: #3a4560 !important; border-color: #4c566e !important; color: #e3e6ee !important; }
+body.dark-mode .jhk-keys > div { border-color: #3a4560; }

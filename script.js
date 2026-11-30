@@ -1921,7 +1921,7 @@ function renderAnalyticsCharts() {
     });
     const statusLabels = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'];
     const statusData = [statusCounts.saved, statusCounts.applied, statusCounts.interview, statusCounts.offer, statusCounts.rejected];
-    const statusColors = ['#6b7280', '#2563eb', '#f59e42', '#8b5cf6', '#ef4444'];
+    const statusColors = ['#64748b', '#4338ca', '#d97706', '#059669', '#e11d48'];   // نفس ألوان المراحل في باقي الموقع
     if (window.jobStatusChart && typeof window.jobStatusChart.destroy === 'function') window.jobStatusChart.destroy();
     const ctx1 = document.getElementById('jobStatusChart').getContext('2d');
     window.jobStatusChart = new Chart(ctx1, {
@@ -1966,7 +1966,7 @@ function renderAnalyticsCharts() {
             datasets: [{
                 label: 'Applications',
                 data: monthData,
-                backgroundColor: '#2563eb',
+                backgroundColor: '#4338ca',
                 borderRadius: 8
             }]
         },
@@ -2050,7 +2050,7 @@ function renderAnalyticsCharts() {
     });
     const priorityLabels = ['High', 'Medium', 'Low'];
     const priorityData = [priorityCounts.high, priorityCounts.medium, priorityCounts.low];
-    const priorityColors = ['#ef4444', '#f59e42', '#2563eb'];
+    const priorityColors = ['#ef4444', '#f59e42', '#4338ca'];
     if (window.jobPriorityChart && typeof window.jobPriorityChart.destroy === 'function') window.jobPriorityChart.destroy();
     const ctx5 = document.getElementById('jobPriorityChart').getContext('2d');
     window.jobPriorityChart = new Chart(ctx5, {
@@ -2857,7 +2857,7 @@ function showInAppNotification(message) {
     notif.style.position = 'fixed';
     notif.style.bottom = '2rem';
     notif.style.right = '2rem';
-    notif.style.background = '#2563eb';
+    notif.style.background = '#4338ca';
     notif.style.color = '#fff';
     notif.style.padding = '1rem 1.5rem';
     notif.style.borderRadius = '0.75rem';
@@ -3295,11 +3295,11 @@ function renderSkillsChart() {
             label: 'Current Level',
             data: [85, 78, 72, 65, 80, 90, 75, 88],
             backgroundColor: [
-                '#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6',
+                '#4f46e5', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6',
                 '#06b6d4', '#84cc16', '#f97316'
             ],
             borderColor: [
-                '#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed',
+                '#4338ca', '#dc2626', '#059669', '#d97706', '#7c3aed',
                 '#0891b2', '#65a30d', '#ea580c'
             ],
             borderWidth: 2
@@ -3343,7 +3343,7 @@ function updateSkillsChartLegend() {
     if (!legend) return;
     
     const skills = ['JavaScript', 'React', 'Node.js', 'Python', 'SQL', 'Communication', 'Leadership', 'Problem Solving'];
-    const colors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#84cc16', '#f97316'];
+    const colors = ['#4f46e5', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#84cc16', '#f97316'];
     
     legend.innerHTML = skills.map((skill, index) => `
         <div class="legend-item">
@@ -4198,8 +4198,8 @@ function renderCareerProgressChart() {
                 {
                     label: 'Completed Courses',
                     data: courseData,
-                    borderColor: '#2563eb',
-                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    borderColor: '#4338ca',
+                    backgroundColor: 'rgba(67, 56, 202, 0.1)',
                     tension: 0.4
                 },
                 {
@@ -5167,7 +5167,7 @@ function applySettings(settings) {
 function applyAccentColor(color) {
     const root = document.documentElement;
     const colors = {
-        blue: '#3b82f6',
+        blue: '#4f46e5',
         green: '#10b981',
         purple: '#8b5cf6',
         orange: '#f59e0b',

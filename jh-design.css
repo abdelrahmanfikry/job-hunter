@@ -1,0 +1,163 @@
+/* jh-design.css — هوية بصرية واحدة لـ Job Hunter (آخر ملف بيتحمّل).
+   الفكرة: قائمة جانبية «حبر» غامقة + ورق فاتح للمحتوى، ولون لكل مرحلة في التقديم
+   (محفوظة / اتقدّم / مقابلة / عرض / مرفوضة) بيتكرر في كل مكان: حرف الكارت، الشارات، الأرقام، اللوحة.
+   المميّز الوحيد: لون المرحلة. كل الباقي هادي ومتساوي. */
+
+:root {
+  --ink: #1c2541;          /* القائمة الجانبية والعناوين */
+  --ink-2: #26304f;
+  --paper: #f5f6fa;        /* خلفية المحتوى */
+  --surface: #ffffff;
+  --line: #e3e6ee;
+  --muted: #69738a;
+  --text: #2b3550;
+  --primary: #4338ca;      /* الأزرار والروابط */
+  --primary-2: #3730a3;
+  --marigold: #f5a524;     /* العلامة النشطة في القائمة فقط */
+  --st-saved: #64748b;
+  --st-applied: #4338ca;
+  --st-interview: #d97706;
+  --st-offer: #059669;
+  --st-rejected: #e11d48;
+  --r-card: 12px;
+  --r-ctl: 8px;
+  --font: 'IBM Plex Sans Arabic', 'IBM Plex Sans', 'Segoe UI', Tahoma, system-ui, sans-serif;
+}
+
+/* ---------- الأساس ---------- */
+body { font-family: var(--font); color: var(--text); background: var(--paper); font-size: 15px; -webkit-font-smoothing: antialiased; }
+.main-content { background: var(--paper); }
+button, input, select, textarea { font-family: inherit; }
+.stat-number, .metric-value, .jh-num, [class*="count"] { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ---------- القائمة الجانبية ---------- */
+.sidebar { background: var(--ink); border-right: 0; border-left: 0; }
+.sidebar-logo { border-bottom: 1px solid rgba(255,255,255,.08); min-height: 68px; padding: 1rem 1.25rem; }
+.sidebar-logo-icon { background: var(--marigold); color: var(--ink); border-radius: 10px; width: 2.1rem; height: 2.1rem; }
+.sidebar-logo-text { color: #fff; font-weight: 600; letter-spacing: -.01em; }
+.sidebar nav { padding: 1rem .75rem; }
+.sidebar nav ul { gap: 2px; }
+.sidebar nav ul li a, .sidebar-bottom a { color: #aeb6cf; font-weight: 500; padding: .62rem .9rem; border-radius: var(--r-ctl); }
+.sidebar nav ul li a i, .sidebar-bottom a i { color: #7d87a6; }
+.sidebar nav ul li a:hover, .sidebar-bottom a:hover { background: rgba(255,255,255,.06); color: #fff; }
+.sidebar nav ul li.active a { background: rgba(255,255,255,.09); color: #fff; font-weight: 600; }
+.sidebar nav ul li.active a i { color: var(--marigold); }
+.sidebar nav ul li.active a::before { background: var(--marigold); width: 3px; height: 60%; left: -.75rem; border-radius: 0 3px 3px 0; }
+html[dir="rtl"] .sidebar nav ul li.active a::before { left: auto; right: -.75rem; border-radius: 3px 0 0 3px; }
+.sidebar-bottom { border-top: 1px solid rgba(255,255,255,.08); }
+
+/* ---------- الهيدر ---------- */
+.header { background: var(--paper); border-bottom: 0; box-shadow: none; }
+.header-title h1, #pageTitle { color: var(--ink); font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.header-title p, #pageSubtitle { color: var(--muted); font-size: .92rem; }
+.btn-icon { border-radius: var(--r-ctl); color: var(--muted); }
+.btn-icon:hover { background: #e9ebf3; color: var(--ink); }
+
+/* ---------- الأزرار والحقول ---------- */
+.btn-primary { background: var(--primary); border: 1px solid var(--primary); color: #fff; border-radius: var(--r-ctl); font-weight: 600; box-shadow: none; }
+.btn-primary:hover { background: var(--primary-2); border-color: var(--primary-2); }
+.btn-secondary, .sort-btn { background: var(--surface); border: 1px solid var(--line); color: var(--text); border-radius: var(--r-ctl); font-weight: 500; }
+.btn-secondary:hover, .sort-btn:hover { border-color: #c9cee0; background: #fafbfe; }
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="url"], input[type="date"], input[type="datetime-local"], input[type="search"], select, textarea {
+  border-color: var(--line); border-radius: var(--r-ctl); color: var(--text);
+}
+input:focus, select:focus, textarea:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 3px rgba(67,56,202,.14) !important; outline: none; }
+
+/* ---------- الكروت: سطح واحد، من غير ظلال تقيلة ---------- */
+.stat-card, .job-card, .company-card, .metric-card, .chart-card, .career-section, .ai-section, .timeline-section,
+.quick-actions, .recent-activity, .pipeline-section, .filters-section, .calendar-section, .notifications-container, .notification-item,
+#jh-plus > div, #jh-remind-dash > div, #jh-outreach-quick, #jh-insights, #jh-prep-dash {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: none;
+}
+.stat-card:hover, .metric-card:hover, .chart-card:hover { box-shadow: none; }
+.job-card:hover, .company-card:hover { transform: none; border-color: #c9cee0; box-shadow: 0 1px 0 #c9cee0; }
+h2, h3, h4 { color: var(--ink); letter-spacing: -.01em; }
+
+/* ---------- لون المرحلة: حرف الكارت + الشارة ---------- */
+.job-card { position: relative; border-inline-start: 4px solid var(--st-saved); }
+.job-card:has(.job-status.applied) { border-inline-start-color: var(--st-applied); }
+.job-card:has(.job-status.interview) { border-inline-start-color: var(--st-interview); }
+.job-card:has(.job-status.offer) { border-inline-start-color: var(--st-offer); }
+.job-card:has(.job-status.rejected) { border-inline-start-color: var(--st-rejected); opacity: .82; }
+.job-status { border-radius: 999px; font-weight: 600; font-size: .75rem; padding: 3px 10px; border: 0; }
+.job-status.saved { background: #eef1f5; color: #475569; }
+.job-status.applied { background: #e9e8fb; color: #3730a3; }
+.job-status.interview { background: #fdf1de; color: #92400e; }
+.job-status.offer { background: #dcf5ea; color: #046c4e; }
+.job-status.rejected { background: #fde6ec; color: #be123c; }
+.job-title { color: var(--ink); font-weight: 600; }
+.job-tag { background: #f1f3f8; color: #4c566e; border-radius: 6px; font-weight: 500; }
+.job-priority.high { color: #e11d48; } .job-priority.medium { color: #f59e0b; } .job-priority.low { color: #98a0b3; }
+
+/* ---------- كروت الأرقام في الرئيسية: الأيقونة بلون المرحلة ---------- */
+.stats-grid .stat-card { padding: 18px 20px; }
+.stats-grid .stat-content h3 { color: var(--muted); font-weight: 500; font-size: .85rem; }
+.stats-grid .stat-number { color: var(--ink); font-size: 2rem; font-weight: 700; letter-spacing: -.02em; }
+.stats-grid .stat-icon { width: 40px; height: 40px; border-radius: 10px; font-size: 1rem; box-shadow: none; }
+#statTotalJobs .stat-icon { background: #eef1f5; color: var(--st-saved); }
+#statApplications .stat-icon { background: #e9e8fb; color: var(--st-applied); }
+#statInterviews .stat-icon { background: #fdf1de; color: var(--st-interview); }
+#statOffers .stat-icon { background: #dcf5ea; color: var(--st-offer); }
+#statApplications { box-shadow: inset 0 3px 0 var(--st-applied); }
+#statInterviews { box-shadow: inset 0 3px 0 var(--st-interview); }
+#statOffers { box-shadow: inset 0 3px 0 var(--st-offer); }
+#statTotalJobs { box-shadow: inset 0 3px 0 var(--st-saved); }
+
+/* ---------- لوحة كانبان: رأس العمود بلون المرحلة ---------- */
+.jhb-col { background: #eef0f6; border-radius: var(--r-card); }
+.jhb-col[data-s="saved"] > header { box-shadow: inset 0 3px 0 var(--st-saved); }
+.jhb-col[data-s="applied"] > header { box-shadow: inset 0 3px 0 var(--st-applied); }
+.jhb-col[data-s="interview"] > header { box-shadow: inset 0 3px 0 var(--st-interview); }
+.jhb-col[data-s="offer"] > header { box-shadow: inset 0 3px 0 var(--st-offer); }
+.jhb-col[data-s="rejected"] > header { box-shadow: inset 0 3px 0 var(--st-rejected); }
+.jhb-card { border-radius: 10px; border-color: var(--line); box-shadow: none; }
+
+/* ---------- خط مراحل التقديم في الرئيسية (Application Pipeline) ---------- */
+.pipeline-stage .stage-count, .pipeline-stage .stage-circle { box-shadow: none; }
+
+/* ---------- الفلاتر ---------- */
+.filters-section, #jobsPage .filters, #internshipsPage .filters { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: none; padding: 12px; }
+.jhb-switch button.on, .jhb-switch button[aria-pressed="true"], .sort-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* ---------- النوافذ ---------- */
+.modal { background: rgba(28,37,65,.45); backdrop-filter: blur(2px); }
+.modal .modal-content { border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(28,37,65,.45); }
+#settingsModal .settings-modal .modal-header { background: var(--ink) !important; }
+#settingsModal .settings-modal .header-icon { background: var(--marigold); color: var(--ink); }
+#settingsModal .tab-btn.active { background: var(--primary); color: #fff; }
+.jht-tabs [aria-selected="true"], .jht-tab[aria-selected="true"] { color: var(--primary); box-shadow: inset 0 -2px 0 var(--primary); }
+
+/* ---------- البانر والقوايم في الرئيسية ---------- */
+#jh-demo { background: #eceaff; border: 1px solid #d7d3fb; border-radius: var(--r-card); color: var(--ink); }
+.jh-follow { border-radius: var(--r-card); }
+
+/* ---------- الموبايل ---------- */
+@media (max-width: 768px) {
+  .header-title h1, #pageTitle { font-size: 1.4rem; }
+  .sidebar { box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+}
+
+/* ---------- الوضع الليلي ---------- */
+body.dark-mode { --paper: #12172a; --surface: #1a2036; --line: #2a3150; --text: #d6dbea; --muted: #98a0b8; --ink: #0d1222; background: var(--paper); color: var(--text); }
+body.dark-mode .main-content, body.dark-mode .header { background: var(--paper); }
+body.dark-mode .header-title h1, body.dark-mode #pageTitle, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4, body.dark-mode .job-title, body.dark-mode .stats-grid .stat-number { color: #eef1fa; }
+body.dark-mode .sidebar { background: #0d1222; }
+body.dark-mode .stat-card, body.dark-mode .job-card, body.dark-mode .company-card, body.dark-mode .metric-card, body.dark-mode .chart-card,
+body.dark-mode .career-section, body.dark-mode .ai-section, body.dark-mode .quick-actions, body.dark-mode .recent-activity, body.dark-mode .notification-item,
+body.dark-mode #jobsPage .filters, body.dark-mode #internshipsPage .filters, body.dark-mode #jh-insights, body.dark-mode #jh-prep-dash, body.dark-mode #jh-outreach-quick { background: var(--surface); border-color: var(--line); }
+body.dark-mode .job-tag { background: #252c47; color: #c7cde0; }
+body.dark-mode .btn-secondary, body.dark-mode .sort-btn { background: var(--surface); border-color: var(--line); color: var(--text); }
+body.dark-mode .jhb-col { background: #161c31; }
+body.dark-mode #jh-demo { background: #232060; border-color: #36318a; color: #e6e4ff; }
+body.dark-mode .btn-icon:hover { background: #222944; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* عناوين الرسوم والأقسام بلون الحبر بدل الأزرق */
+.chart-card h3, .chart-card h4, .calendar-section h2, .career-section h3, .ai-section h2, .section-header h2, .section-header h3 { color: var(--ink); font-weight: 600; }
+body.dark-mode .chart-card h3, body.dark-mode .chart-card h4, body.dark-mode .calendar-section h2, body.dark-mode .section-header h2, body.dark-mode .section-header h3 { color: #eef1fa; }
+body.dark-mode a { color: #a5b4fc; }
+body.dark-mode .goal-percentage { color: #e5e7eb; }
+body.dark-mode #jobsPage .filters, body.dark-mode #internshipsPage .filters { border-color: var(--line); }
+.task-priority.medium { color: #92400e; background: #fdf1de; }
