@@ -1,0 +1,4 @@
+/* views.css — بيجمع ستايل كل شاشة */
+@import url('jobs.css');
+@import url('home.css');
+@import url('more.css');
