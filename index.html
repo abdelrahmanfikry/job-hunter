@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Job Hunter - Complete Application</title>
+    <script>
+      // النسخة الجديدة (v2) هي الافتراضية. ?classic=1 بيفتح القديمة ويفتكر الاختيار؛ v2 بتلغيه لما تفتحها.
+      (function () { try {
+        var K = 'kit:job-hunter', o = JSON.parse(localStorage.getItem(K) || '{}');
+        if (/[?&]classic=1/.test(location.search)) { o.v2classic = true; localStorage.setItem(K, JSON.stringify(o)); return; }
+        if (!o.v2classic) location.replace('v2/');
+      } catch (e) {} })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="styles.css">
