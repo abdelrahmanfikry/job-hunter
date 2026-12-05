@@ -1,20 +1,28 @@
 {
- "name": "Job Hunter",
- "short_name": "Job Hunter",
- "start_url": "./",
- "scope": "./",
- "display": "standalone",
- "dir": "ltr",
- "lang": "en",
- "background_color": "#ffffff",
- "theme_color": "#4f46e5",
- "icons": [
-  {
-   "src": "icon.svg",
-   "sizes": "any",
-   "type": "image/svg+xml",
-   "purpose": "any maskable"
+  "name": "Job Hunter",
+  "short_name": "Job Hunter",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f9",
+  "theme_color": "#1c2541",
+  "lang": "ar",
+  "dir": "auto",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
   }
- ],
- "description": "Track your job applications, follow-ups and interviews — saved on your device, works offline."
 }
