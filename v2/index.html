@@ -1,30 +1,6 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Job Hunter</title>
-  <meta name="description" content="تابع تقديماتك على الوظايف: المراحل، المقابلات، المتابعات، والعروض — كله على جهازك.">
-  <meta name="theme-color" content="#1c2541">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="../icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/views.css">
-  <script>
-    // اللغة والثيم قبل الرسم علشان مايحصلش وميض
-    (function () { try {
-      var k = JSON.parse(localStorage.getItem('kit:job-hunter') || '{}'), p = JSON.parse(localStorage.getItem('job-hunter:prefs') || '{}');
-      var ar = k.uiLang !== 'en'; document.documentElement.lang = ar ? 'ar' : 'en'; document.documentElement.dir = ar ? 'rtl' : 'ltr';
-      var t = p.v2theme || 'system'; var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    } catch (e) {} })();
-  </script>
-  <script type="module" src="js/app.js"></script>
-</head>
-<body>
-  <div id="app"></div>
-  <noscript>Job Hunter needs JavaScript.</noscript>
-</body>
-</html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Hunter</title><meta name="robots" content="noindex">
+<script>location.replace('../' + location.hash);</script>
+<link rel="canonical" href="../"></head>
+<body><p><a href="../">Job Hunter</a></p></body></html>
