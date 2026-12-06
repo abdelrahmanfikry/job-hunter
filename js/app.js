@@ -7,14 +7,19 @@ const ROUTES = [
   { id: 'home', path: 'home', group: 'work', icon: 'home', label: () => T('Today', 'النهارده'), view: () => import('./views/home.js') },
   { id: 'jobs', path: 'jobs', group: 'work', icon: 'jobs', label: () => T('Jobs', 'الوظايف'), view: () => import('./views/jobs.js') },
   { id: 'calendar', path: 'calendar', group: 'work', icon: 'calendar', label: () => T('Calendar', 'التقويم'), view: () => import('./views/calendar.js') },
+  { id: 'tasks', path: 'tasks', group: 'work', icon: 'check', label: () => T('Tasks', 'المهام'), view: () => import('./views/tasks.js') },
   { id: 'inbox', path: 'inbox', group: 'work', icon: 'bell', label: () => T('Reminders', 'التنبيهات'), view: () => import('./views/inbox.js') },
   { id: 'find', path: 'find', group: 'grow', icon: 'search', label: () => T('Find jobs', 'دوّر على شغل'), short: () => T('Find', 'دوّر'), view: () => import('./views/find.js') },
   { id: 'career', path: 'career', group: 'grow', icon: 'career', label: () => T('Career kit', 'عدّة الشغل'), view: () => import('./views/career.js') },
   { id: 'learn', path: 'learn', group: 'grow', icon: 'book', label: () => T('Learn', 'التعلّم'), view: () => import('./views/learn.js') },
+  { id: 'growth', path: 'growth', group: 'grow', icon: 'target', label: () => T('Goals & certificates', 'الأهداف والشهادات'), short: () => T('Goals', 'الأهداف'), view: () => import('./views/growth.js') },
   { id: 'companies', path: 'companies', group: 'track', icon: 'building', label: () => T('Companies & people', 'الشركات والناس'), short: () => T('Companies', 'الشركات'), view: () => import('./views/companies.js') },
   { id: 'offers', path: 'offers', group: 'track', icon: 'money', label: () => T('Offers', 'العروض'), view: () => import('./views/offers.js') },
   { id: 'insights', path: 'insights', group: 'track', icon: 'chart', label: () => T('Insights', 'التحليلات'), view: () => import('./views/insights.js') },
+  { id: 'timeline', path: 'timeline', group: 'track', icon: 'flag', label: () => T('Timeline', 'الخط الزمني'), view: () => import('./views/timeline.js') },
   { id: 'review', path: 'review', group: 'track', icon: 'review', label: () => T('Weekly review', 'مراجعة الأسبوع'), short: () => T('Review', 'المراجعة'), view: () => import('./views/review.js') },
+  { id: 'profile', path: 'profile', icon: 'people', label: () => T('Profile', 'ملفك'), view: () => import('./views/profile.js'), bottom: true },
+  { id: 'admin', path: 'admin', icon: 'shield', label: () => T('Admin', 'لوحة المدير'), view: () => import('./views/admin.js'), bottom: true, admin: true },
   { id: 'settings', path: 'settings', icon: 'settings', label: () => T('Settings', 'الإعدادات'), view: () => import('./views/settings.js'), bottom: true },
 ];
 const GROUPS = [
@@ -50,7 +55,7 @@ function shell() {
       <button type="button" class="side-search" data-act="palette">${icon('search', 16)}<span>${T('Search or jump to…', 'دوّر أو روح لـ…')}</span><kbd>${isMac() ? '⌘K' : 'Ctrl K'}</kbd></button>
       ${GROUPS.map(g => html`<nav class="side-nav" aria-label="${g.label()}">${g.id !== 'work' ? html`<p class="side-group">${g.label()}</p>` : ''}
         ${ROUTES.filter(r => r.group === g.id).map(r => html`<a href="#/${r.path}" data-route="${r.id}">${icon(r.icon)}<span>${r.label()}</span><em class="badge" data-badge="${r.id}" hidden></em></a>`)}</nav>`)}
-      <nav class="side-nav side-bottom">${ROUTES.filter(r => r.bottom).map(r => html`<a href="#/${r.path}" data-route="${r.id}">${icon(r.icon)}<span>${r.label()}</span></a>`)}</nav>
+      <nav class="side-nav side-bottom">${ROUTES.filter(r => r.bottom).map(r => html`<a href="#/${r.path}" data-route="${r.id}" ${r.admin && !adminOn ? 'hidden' : ''}>${icon(r.icon)}<span>${r.label()}</span></a>`)}</nav>
     </aside>
     <div class="main">
       <header class="top">
@@ -97,6 +102,9 @@ function switchLang() {
   toast(T('Switched to English', 'اتحوّلت للعربي'));
 }
 let inboxBadge = () => {};
+// لوحة المدير: بتظهر في القايمة بس للمديرين (والشاشة نفسها بتتأكد تاني، والسيرفر بيرفض أي حد تاني)
+let adminOn = false;
+function adminLink(on) { adminOn = !!on; $$('[data-route="admin"]').forEach(a => { a.hidden = !adminOn; }); }
 // الحساب والمزامنة (زرار الدخول / حالة المزامنة في الهيدر)
 function accountSlot() { import('./views/account.js').then(m => m.mountTopbar($('[data-account]'))).catch(e => console.error(e)); }
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
@@ -104,7 +112,7 @@ const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 function moreMenu() {
   import('./ui.js').then(({ modal }) => {
     const m = modal({ title: T('More', 'المزيد'), body: html`<nav class="more-list">
-      ${ROUTES.filter(r => !TABBAR.includes(r.id)).map(r => html`<a href="#/${r.path}">${icon(r.icon)}<span>${r.label()}</span></a>`)}
+      ${ROUTES.filter(r => !TABBAR.includes(r.id) && (!r.admin || adminOn)).map(r => html`<a href="#/${r.path}">${icon(r.icon)}<span>${r.label()}</span></a>`)}
       <button type="button" data-more="theme">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}<span>${document.documentElement.dataset.theme === 'dark' ? T('Light mode', 'الوضع الفاتح') : T('Dark mode', 'الوضع الغامق')}</span></button>
       <button type="button" data-more="lang">${icon('globe')}<span>${isAr() ? 'English' : 'العربية'}</span></button></nav>` });
     m.el.addEventListener('click', e => {
@@ -158,6 +166,7 @@ async function boot() {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
   store.on('pref:v2theme', theme);
   await store.load();
+  await import('./parity/boot.js').then(m => m.boot()).catch(e => console.error(e));
   import('./views/offers.js').then(m => m.migrateInternships()).catch(() => {});   // التدريبات القديمة بقت وظايف نوعها internship
   import('./views/inbox.js').then(m => {
     m.startReminders();
@@ -165,7 +174,7 @@ async function boot() {
     inboxBadge = put;
     store.on('reminders', put); store.on('change', put); setTimeout(put, 0);
   }).catch(() => {});
-  import('./sync.js').then(m => m.start()).catch(e => console.error(e));   // بيبدأ يراقب التغييرات، وبيدخل Firebase بس لو متجهّز
+  import('./sync.js').then(m => { m.start(); adminLink(m.isAdmin()); store.on('sync', () => adminLink(m.isAdmin())); }).catch(e => console.error(e));   // بيبدأ يراقب التغييرات، وبيدخل Firebase بس لو متجهّز
   shell(); badges(); accountSlot();
   $('#app').addEventListener('click', onShellClick);
   store.on('change', badges);

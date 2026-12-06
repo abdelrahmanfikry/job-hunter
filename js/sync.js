@@ -6,15 +6,19 @@
 // لو firebase-config.js فاضي: مفيش أي حاجة بتتحمّل، والموقع بيفضل على الجهاز بس.
 import * as store from './store.js';
 import { firebaseConfig } from './firebase-config.js';
+import { superAdminEmail } from './admin-config.js';
 
 export const SDK_VERSION = '13.4.0';
 const BASE = `https://www.gstatic.com/firebasejs/${SDK_VERSION}/`;
-export const KEYS = ['job-hunter:data', 'job-hunter:prefs', 'job-hunter:calendarEvents', 'job-hunter:learn', 'job-hunter:cv', 'job-hunter:career',
+export const KEYS = ['job-hunter:data', 'job-hunter:profile', 'job-hunter:growth', 'job-hunter:prefs', 'job-hunter:calendarEvents', 'job-hunter:learn', 'job-hunter:cv', 'job-hunter:career',
   'job-hunter:find', 'job-hunter:roadmaps', 'job-hunter:review', 'job-hunter:voice', 'kit:job-hunter', 'job-hunter:snooze'];
 export const CHUNK = 900 * 1024;            // Firestore: أقصى مستند 1MB → بنقسّم أي قيمة أكبر من 900KB
 const META = 'jh-sync:meta';                // حالة المزامنة على الجهاز ده (مابتترفعش)
 const DEVICE = 'jh-sync:device';
 const DEBOUNCE = 1500;
+// المدير الأساسي: الإيميل اللي في admin-config.js (لازم يكون متأكَّد — جوجل بيأكّده تلقائي). المديرين التانيين: role = 'admin' في users/{uid}
+export const SUPER_ADMIN = String(superAdminEmail || '').toLowerCase();
+const STATS_EVERY = () => (window.__jhStatsEvery != null ? window.__jhStatsEvery : 60000);
 
 export const configured = () => !!(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
 
@@ -40,11 +44,15 @@ export function splitParts(v) { const out = []; for (let i = 0; i < v.length; i 
 
 // ---------- الحالة اللي بتظهر للمستخدم ----------
 // off: المزامنة متجهزتش · signedout · syncing · synced · offline · error
-const state = { status: configured() ? 'signedout' : 'off', user: null, lastSync: meta().last || 0, error: '' };
-export const getState = () => ({ ...state, user: state.user && { ...state.user } });
+const state = { status: configured() ? 'signedout' : 'off', user: null, lastSync: meta().last || 0, error: '', profile: null, admin: false, superAdmin: false };
+export const getState = () => ({ ...state, user: state.user && { ...state.user }, profile: state.profile && { ...state.profile } });
+export const isAdmin = () => !!(state.user && state.admin);
+export const isSuperAdmin = () => !!(state.user && state.superAdmin);
+const isSuperUser = u => !!(u && u.verified && String(u.email || '').toLowerCase() === SUPER_ADMIN);
 function setStatus(s, err) { state.status = s; if (err != null) state.error = err; store.emit('sync', getState()); }
-const listeners = { ask: null };   // الواجهة (account.js) بتسجّل هنا الأسئلة (دمج / الخروج)
+const listeners = { ask: null, notice: null };   // الواجهة (account.js) بتسجّل هنا الأسئلة (دمج / الخروج)
 export function onAsk(fn) { listeners.ask = fn; }
+export function onNotice(fn) { listeners.notice = fn; }   // رسالة مهمة للمستخدم (الحساب اتوقف…)
 
 // ---------- تعليم المفاتيح المتغيّرة (أي شاشة بتكتب) ----------
 let applying = false, pushT = 0, started = false;
@@ -64,7 +72,7 @@ function schedulePush() { clearTimeout(pushT); pushT = setTimeout(() => push().c
 
 // ---------- Firebase ----------
 let fb = null;   // { app, auth, db, A (auth module), F (firestore module) }
-async function sdk() {
+export async function sdk() {
   if (fb) return fb;
   const [appM, A, F] = await Promise.all([import(BASE + 'firebase-app.js'), import(BASE + 'firebase-auth.js'), import(BASE + 'firebase-firestore.js')]);
   const app = appM.initializeApp(firebaseConfig);
@@ -76,6 +84,13 @@ async function sdk() {
   return fb;
 }
 const userRef = uid => fb.F.doc(fb.db, 'users', uid);
+// تطبيق Firebase تاني منفصل: المدير يعمل حساب لحد جديد من غير ما يخرج هو من حسابه
+export async function secondaryAuth() {
+  await sdk();
+  const appM = await import(BASE + 'firebase-app.js'), name = 'admin-create';
+  let app2; try { app2 = appM.getApp(name); } catch (_) { app2 = appM.initializeApp(firebaseConfig, name); }
+  return { A: fb.A, auth: fb.A.getAuth(app2), done: async () => { try { await fb.A.signOut(fb.A.getAuth(app2)); } catch (_) {} try { appM.deleteApp && await appM.deleteApp(app2); } catch (_) {} } };
+}
 const blobsRef = uid => fb.F.collection(fb.db, 'users', uid, 'blobs');
 const blobRef = (uid, id) => fb.F.doc(fb.db, 'users', uid, 'blobs', id);
 const docId = k => k.replace(/\//g, '_');
@@ -96,22 +111,106 @@ export async function start() {
   }
   addEventListener('online', () => { if (state.user) { setStatus('syncing'); push().catch(() => {}); } });
   addEventListener('offline', () => { if (state.user) setStatus('offline'); });
-  fb.A.getRedirectResult(fb.auth).catch(e => store.emit('sync-error', e && e.code));
+  fb.A.getRedirectResult(fb.auth).then(r => { if (r && r.user) pending = { log: 'login' }; }).catch(e => store.emit('sync-error', e && e.code));
   fb.A.onAuthStateChanged(fb.auth, u => { onUser(u).catch(e => { console.error(e); setStatus('error', 'start'); }); });
   return getState();
 }
 
-let unsub = null;
+let unsub = null, unsubMe = null, pending = null;   // pending: بيانات التسجيل (نوع الحساب) + نوع الحدث اللي يتسجّل
 async function onUser(u) {
   if (unsub) { unsub(); unsub = null; }
-  if (!u) { state.user = null; setStatus('signedout'); return; }
+  if (unsubMe) { unsubMe(); unsubMe = null; }
+  if (!u) { state.user = null; state.profile = null; state.admin = state.superAdmin = false; if (state.status !== 'disabled') setStatus('signedout'); else store.emit('sync', getState()); return; }
   state.user = { uid: u.uid, email: u.email || '', name: u.displayName || '', verified: !!u.emailVerified, provider: (u.providerData[0] || {}).providerId || 'password' };
+  state.superAdmin = isSuperUser(state.user); state.admin = state.superAdmin;
   setStatus(navigator.onLine ? 'syncing' : 'offline');
-  touchProfile().catch(() => {});
+  const p = pending; pending = null;
+  let prof = null;
+  try { const d = await fb.F.getDoc(userRef(u.uid)); prof = d && d.exists() ? d.data() : null; } catch (_) {}
+  if (prof && prof.disabled === true && !state.superAdmin) return blocked();
+  setProfile(prof);
+  const extra = {};
+  if (!prof || !prof.createdAt) extra.createdAt = fb.F.serverTimestamp();
+  if (p && p.accountType && !(prof && prof.accountType)) { extra.accountType = p.accountType; if (p.companyName) extra.companyName = p.companyName.slice(0, 120); }
+  await touchProfile(extra).catch(() => {});
+  if (extra.accountType) setProfile({ ...(prof || {}), accountType: extra.accountType, companyName: extra.companyName });
+  if (p && p.log) log(p.log).catch(() => {});
+  watchMe(u.uid);
+  if (!(prof && prof.accountType) && !extra.accountType && listeners.ask) {   // دخل بجوجل أول مرة: نسأله شخصي ولا شركة (زي القديم)
+    Promise.resolve(listeners.ask('accountType')).then(a => a && a.type && setAccountType(a.type, a.company)).catch(() => {});
+  }
   const m = meta();
   if (m.uid !== u.uid) await firstLink(u.uid);
   subscribe(u.uid);
   if (navigator.onLine) await push().catch(() => {});
+}
+
+function setProfile(prof) {
+  state.profile = prof ? { role: prof.role || 'user', accountType: prof.accountType || '', companyName: prof.companyName || '', disabled: !!prof.disabled } : { role: 'user', accountType: '', companyName: '', disabled: false };
+  state.admin = state.superAdmin || state.profile.role === 'admin';
+  store.emit('sync', getState()); store.emit('role', { admin: state.admin });
+}
+export async function setAccountType(type, company) {
+  if (!fb || !state.user || !['personal', 'company'].includes(type)) return;
+  const x = { accountType: type }; if (type === 'company' && company) x.companyName = String(company).slice(0, 120);
+  await fb.F.setDoc(userRef(state.user.uid), x, { merge: true });
+  setProfile({ ...(state.profile || {}), ...x });
+}
+// بنراقب ملف الحساب: لو المدير وقّف الحساب أو غيّر الصلاحية بتوصل فورًا
+function watchMe(uid) {
+  try {
+    unsubMe = fb.F.onSnapshot(userRef(uid), d => {
+      if (!d || typeof d.exists !== 'function' || !state.user || state.user.uid !== uid) return;
+      const x = d.exists() ? d.data() : null; if (!x) return;
+      if (x.disabled === true && !state.superAdmin) { blocked(); return; }
+      const was = state.profile || {};
+      if (was.role !== (x.role || 'user') || was.accountType !== (x.accountType || '') || was.disabled !== !!x.disabled) setProfile(x);
+    }, () => {});
+  } catch (_) { unsubMe = null; }
+}
+// الحساب متوقف من المدير: نوقف المزامنة ونخرج، ونسيب نسخة الجهاز زي ما هي
+async function blocked() {
+  clearTimeout(pushT);
+  if (unsub) { unsub(); unsub = null; }
+  if (unsubMe) { unsubMe(); unsubMe = null; }
+  state.user = null; state.profile = null; state.admin = state.superAdmin = false;
+  const m = meta(); delete m.uid; m.keys = {}; saveMeta(m);
+  setStatus('disabled', 'disabled');
+  try { await fb.A.signOut(fb.auth); } catch (_) {}
+  listeners.notice && listeners.notice('disabled');
+}
+
+// ---------- ملخّص أرقام الحساب (لوحة المدير بتقراه بدل ما تقرا بيانات كل واحد) ----------
+export function computeStats() {
+  const parse = k => { try { return JSON.parse(rawGet(k) || 'null'); } catch (_) { return null; } };
+  const d = parse('job-hunter:data') || {}, jobs = (d.jobs || []).filter(j => !j.deleted), l = parse('job-hunter:learn') || {};
+  const has = (j, s) => j.status === s || (j.history || []).some(h => h.status === s);
+  const times = jobs.map(j => Math.max(+j.updatedAt || 0, ...((j.history || []).map(h => +h.at || 0)))).concat((l.sessions || []).map(x => Date.parse(x.date || '') || 0));
+  return {
+    jobs: jobs.length, applied: jobs.filter(j => j.status !== 'saved' || j.dateApplied).length,
+    interviews: jobs.filter(j => has(j, 'interview')).length, offers: jobs.filter(j => has(j, 'offer')).length,
+    companies: (d.companies || []).length, internships: jobs.filter(j => /intern/i.test(j.type || '')).length + (d.internships || []).length,
+    learnMinutes: (l.sessions || []).reduce((a, x) => a + (+x.min || 0), 0), lastActivityAt: Math.max(0, ...times),
+  };
+}
+let statsAt = 0, statsH = '';
+async function pushStats(force) {
+  if (!fb || !state.user || store.demo()) return;
+  if (!force && Date.now() - statsAt < STATS_EVERY()) return;
+  const st = computeStats(), h = JSON.stringify(st);
+  if (h === statsH) return;
+  statsAt = Date.now();
+  await fb.F.setDoc(userRef(state.user.uid), { stats: st }, { merge: true });
+  statsH = h;
+}
+
+// ---------- سجل النظام (دخول، تسجيل، خروج، وأي حاجة المدير بيعملها) ----------
+export async function log(type, extra) {
+  if (!fb || !state.user) return;
+  const { F } = fb, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const d = { type: String(type).slice(0, 40), uid: state.user.uid, email: state.user.email || '', at: F.serverTimestamp(), device: deviceName() };
+  if (extra) { if (extra.target) d.target = String(extra.target).slice(0, 128); if (extra.targetEmail) d.targetEmail = String(extra.targetEmail).slice(0, 320); if (extra.detail) d.detail = String(extra.detail).slice(0, 500); }
+  await F.setDoc(F.doc(fb.db, 'logs', id), d);
 }
 
 async function touchProfile(extra) {
@@ -282,7 +381,7 @@ export async function push() {
   pushing = (async () => {
     const { F } = fb, uid = state.user.uid, m = meta();
     const dirty = KEYS.filter(k => (m.keys || {})[k] && m.keys[k].dirty);
-    if (!dirty.length) { setStatus('synced'); return; }
+    if (!dirty.length) { setStatus('synced'); pushStats().catch(() => {}); return; }
     setStatus('syncing');
     try {
       for (const k of dirty) {
@@ -305,6 +404,7 @@ export async function push() {
       }
       const left = KEYS.some(k => (meta().keys || {})[k] && meta().keys[k].dirty);
       setStatus(left ? 'syncing' : 'synced'); if (left) schedulePush();
+      pushStats().catch(() => {});
     } catch (e) {
       console.warn('sync: push failed', e && (e.code || e.message));
       setStatus(navigator.onLine ? 'error' : 'offline', e && e.code);
@@ -316,17 +416,22 @@ export async function push() {
 export function syncNow() { const m = meta(); for (const k of KEYS) if (rawGet(k) != null) { const e = km(m, k); if (e.h !== hash(rawGet(k))) { e.dirty = true; e.local = e.local || Date.now(); } } saveMeta(m); return push(); }
 
 // ---------- الحساب ----------
-export async function signUp({ name, email, password }) {
+export async function signUp({ name, email, password, accountType, companyName }) {
   await sdk(); const { A, auth } = fb;
-  const cred = await A.createUserWithEmailAndPassword(auth, email, password);
-  if (name) { await A.updateProfile(cred.user, { displayName: name }); if (state.user) state.user.name = name; }
+  pending = { log: 'signup', accountType: accountType === 'company' ? 'company' : 'personal', companyName: accountType === 'company' ? companyName || '' : '' };
+  let cred;
+  try { cred = await A.createUserWithEmailAndPassword(auth, email, password); } catch (e) { pending = null; throw e; }
+  if (name) { await A.updateProfile(cred.user, { displayName: name }); if (state.user) state.user.name = name; try { await fb.F.setDoc(userRef(cred.user.uid), { name }, { merge: true }); } catch (_) {} }
   try { await A.sendEmailVerification(cred.user); } catch (_) {}
-  try { await fb.F.setDoc(userRef(cred.user.uid), { createdAt: fb.F.serverTimestamp(), name: name || '' }, { merge: true }); } catch (_) {}
   return cred.user;
 }
-export async function signIn({ email, password }) { await sdk(); return (await fb.A.signInWithEmailAndPassword(fb.auth, email, password)).user; }
+export async function signIn({ email, password }) {
+  await sdk(); pending = { log: 'login' };
+  try { return (await fb.A.signInWithEmailAndPassword(fb.auth, email, password)).user; } catch (e) { pending = null; throw e; }
+}
 export async function signInGoogle() {
   await sdk(); const { A, auth } = fb, p = new A.GoogleAuthProvider();
+  pending = { log: 'login' };
   const mobile = matchMedia('(max-width: 700px)').matches && /Android|iPhone|iPad/.test(navigator.userAgent);
   if (mobile) return A.signInWithRedirect(auth, p);
   try { return (await A.signInWithPopup(auth, p)).user; }
@@ -338,7 +443,7 @@ export async function resendVerification() { if (fb && fb.auth.currentUser) retu
 export async function signOut(keepLocal = true) {
   if (!fb) return;
   clearTimeout(pushT);
-  if (state.user && navigator.onLine) await push().catch(() => {});
+  if (state.user && navigator.onLine) { await push().catch(() => {}); await pushStats(true).catch(() => {}); await log('logout').catch(() => {}); }
   await fb.A.signOut(fb.auth);
   const m = meta(); delete m.uid; m.keys = {}; saveMeta(m);
   if (!keepLocal) { applying = true; try { KEYS.filter(k => k !== 'kit:job-hunter').forEach(rawRemove); } finally { applying = false; } }
@@ -371,4 +476,6 @@ export async function deleteAccount(password) {
   await A.deleteUser(u);
   const m = meta(); delete m.uid; m.keys = {}; saveMeta(m);
 }
-export const _test = { meta, assemble, mergeData, jobKey, markDirty };
+export const _test = { meta, assemble, mergeData, jobKey, markDirty, computeStats };
+// للوحة المدير: نفس شكل التخزين (الأجزاء) علشان تقرا وتكتب بيانات أي مستخدم وأجهزته تستلمها
+export const blobShape = { docId, partId, assemble, splitParts, CHUNK, ms };
