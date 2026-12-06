@@ -66,7 +66,7 @@ function drawTop() {
 }
 function bind() { const b = slot && $('[data-acc]', slot); if (b) b.onclick = () => b.dataset.acc === 'signin' ? openAuth('in') : accountMenu(); }
 
-function accountMenu() {
+export function accountMenu() {
   const s = sync.getState(), u = s.user; if (!u) return openAuth('in');
   const m = modal({ title: T('Your account', 'حسابك'), body: html`<div class="acc-menu">
       <div class="acc-who"><span class="acc-av lg">${initials(u.name || u.email)}</span><div><strong>${u.name || T('No name yet', 'من غير اسم')}</strong><p class="muted small">${u.email}</p></div></div>
