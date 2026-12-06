@@ -4,10 +4,11 @@ import * as E from '../learn/engine.js';
 import { TRACKS } from '../learn/tracks.js';
 import { armReminder } from '../learn/remind.js';
 import { roadmapsTab, bindRoadmaps, afterPaint } from '../learn/roadmaps-view.js';
+import { courseTab, bindCourse } from '../learn/course-view.js';
 import { T, isAr, num, fmtDate, plural } from '../i18n.js';
 import { html, render, icon, raw, toast, modal, confirmBox, download, $, $$ } from '../ui.js';
 
-const TABS = () => [['today', T('Today', 'النهارده')], ['plan', T('Plan', 'الخطة')], ['tracks', T('Tracks', 'التراكات')], ['roadmaps', T('Roadmaps', 'الخرايط')], ['stats', T('Progress', 'التقدّم')]];
+const TABS = () => [['today', T('Today', 'النهارده')], ['course', T('Course plan', 'خطة كورس')], ['plan', T('Plan', 'الخطة')], ['tracks', T('Tracks', 'التراكات')], ['roadmaps', T('Roadmaps', 'الخرايط')], ['stats', T('Progress', 'التقدّم')]];
 const tt = x => (Array.isArray(x) ? (isAr() ? x[1] || x[0] : x[0]) : String(x || ''));
 const mins = n => isAr() ? (n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : num(n) + ' دقيقة') : n + ' min';
 const hrs = n => n >= 60 ? (isAr() ? num(Math.floor(n / 60)) + ' س ' + (n % 60 ? num(n % 60) + ' د' : '') : Math.floor(n / 60) + 'h ' + (n % 60 ? (n % 60) + 'm' : '')) : mins(n);
@@ -280,6 +281,7 @@ function statsTab() {
 }
 
 function page(tab) {
+  if (tab === 'course') return html`${tabsBar(tab)}${courseTab()}`;   // خطة كورس بميعاد (مثلًا كورس أودو في ٤ أسابيع)
   if (tab === 'roadmaps') return html`${tabsBar(tab)}${roadmapsTab(location.hash.split('/')[3], S)}`;   // خرايط المسارات (من موقع Career Roadmaps)
   if (!E.followed(S).length && tab !== 'tracks') return html`${tabsBar('tracks')}${pickTracks(true)}`;
   return html`${tabsBar(tab)}${tab === 'plan' ? planTab() : tab === 'tracks' ? tracksTab() : tab === 'stats' ? statsTab() : todayTab()}`;
@@ -425,6 +427,8 @@ export function mount(el, ctx) {
   const onLog = () => quickLog(); addEventListener('jh:learnlog', onLog);
   const offRm = bindRoadmaps(el, { getL: () => S, commitL: commit, repaint: () => paint() });
   const offL = store.on('learn', () => paint());
+  const offCo = store.on('course', () => { if (tab === 'course') paint(); });
+  const offCb = bindCourse(el, { repaint: () => paint() });
   const offC = store.on('change', () => { if (tab === 'today') paint(); });
   const offP = store.on('pref', () => { if (tab === 'today') paint(); });
   // التايمر: تحديث الأرقام بس كل ثانية (من غير إعادة رسم كاملة)
@@ -495,5 +499,5 @@ export function mount(el, ctx) {
     else if (a === 'import') importTrack();
     else if (a === 'export') { const t = E.findTrack(S, id); download('track-' + id + '.json', JSON.stringify({ app: 'job-hunter-track', v: 1, t: t.t, skills: t.skills, modules: t.modules }, null, 2), 'application/json'); }
   });
-  return () => { clearInterval(tick); removeEventListener('hashchange', onHash); removeEventListener('jh:learnlog', onLog); offRm(); offL(); offC(); offP(); };
+  return () => { clearInterval(tick); removeEventListener('hashchange', onHash); removeEventListener('jh:learnlog', onLog); offRm(); offL(); offC(); offP(); offCo(); offCb(); };
 }

@@ -4,6 +4,7 @@ import { T, isAr, num, fmtDate, fmtTime, rel, stageLabel, plural } from '../i18n
 import { html, render, icon, raw, toast, logo, $ } from '../ui.js';
 import { studyCard } from '../learn/block.js';
 import { tasksCard, onTasksCardClick } from '../parity/blocks.js';
+import { courseCard, bindCourse } from '../learn/course-view.js';
 
 export const FILTER_KEY = 'jh:jobsFilter';   // تسليم للشاشة الوظايف: sessionStorage['jh:jobsFilter'] = stage
 const STAGES = ['saved', 'applied', 'interview', 'offer', 'rejected'];
@@ -207,7 +208,7 @@ function page() {
     ${demoBanner()}
     <div class="home-grid">
       <div class="home-main">${nextUpCard()}${ribbon()}</div>
-      <div class="home-side">${tasksCard()}${studyCard()}${goalCard()}${activity()}</div>
+      <div class="home-side">${courseCard()}${tasksCard()}${studyCard()}${goalCard()}${activity()}</div>
     </div>`;
 }
 
@@ -217,6 +218,8 @@ export function mount(el) {
   paint();
   const off = store.on('change', paint);
   const offP = store.on('pref', paint);
+  const offCo = store.on('course', paint);
+  const offCb = bindCourse(el, { repaint: paint });
   el.addEventListener('click', onClick);
   function onClick(e) {
     if (onTasksCardClick(e)) return;
@@ -236,5 +239,5 @@ export function mount(el) {
     else if (a === 'fresh') store.adoptDemo(false);
     else if (a === 'keep') { try { sessionStorage.setItem('jh:demoHide', '1'); } catch (_) {} b.closest('.demo').remove(); }
   }
-  return () => { off(); offP(); el.removeEventListener('click', onClick); };
+  return () => { off(); offP(); offCo(); offCb(); el.removeEventListener('click', onClick); };
 }

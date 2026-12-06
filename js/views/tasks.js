@@ -92,6 +92,7 @@ export function taskRow(t, { select = false, picked = false } = {}) {
         <span class="tk-pr pr-${t.priority || 'medium'}">${prLabel(t.priority || 'medium')}</span>
         <span class="tag">${catLabel(t.category)}</span>
         ${t.dueDate ? html`<span class="tk-due${late ? ' late' : ''}">${icon('clock', 13)}${dueText(t)}</span>` : ''}
+        ${t.link ? html`<a class="tk-link small" href="${t.link}">${icon('book', 13)}${T('Open plan', 'افتح الخطة')}</a>` : ''}
         ${j ? html`<button type="button" class="tk-job" data-t="job" data-id="${j.id}">${logo(j.company, 18)}<span>${j.company}</span></button>` : ''}
       </p></div>
   </li>`;
