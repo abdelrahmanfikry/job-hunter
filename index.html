@@ -16,7 +16,7 @@
     // اللغة والثيم قبل الرسم علشان مايحصلش وميض
     (function () { try {
       var k = JSON.parse(localStorage.getItem('kit:job-hunter') || '{}'), p = JSON.parse(localStorage.getItem('job-hunter:prefs') || '{}');
-      var ar = k.uiLang !== 'en'; document.documentElement.lang = ar ? 'ar' : 'en'; document.documentElement.dir = ar ? 'rtl' : 'ltr';
+      var ar = k.uiLang ? k.uiLang === 'ar' : /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || ''); document.documentElement.lang = ar ? 'ar' : 'en'; document.documentElement.dir = ar ? 'rtl' : 'ltr';
       var t = p.v2theme || 'system'; var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     } catch (e) {} })();
