@@ -264,6 +264,12 @@ function cvPane(box) {
     const d = CV.blankData(), p = store.prefs();
     d.contact.name = p.myName || ''; d.contact.title = p.targetRole || ''; d.contact.location = p.searchLocation || '';
     d.skills = String(p.mySkills || '').split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+    try {   // من «ملفك»: الإيميل والتليفون واللينكات والنبذة
+      const pr = JSON.parse(localStorage.getItem('job-hunter:profile') || '{}') || {}, l = pr.links || {};
+      d.contact.email = pr.email || ''; d.contact.phone = pr.phone || '';
+      d.contact.links = [l.linkedin, l.github, l.portfolio, l.other].filter(Boolean);
+      if (pr.bio) d.summary = pr.bio;
+    } catch (_) {}
     return d;
   }
   function pasteDialog() {

@@ -33,10 +33,15 @@ const PAGES = () => [
   { id: 'p:review', kind: 'page', title: T('Weekly review', 'مراجعة الأسبوع'), icon: 'review', go: 'review', keys: 'review week weekly مراجعة الأسبوع' },
   { id: 'p:learn', kind: 'page', title: T('Learn', 'التعلّم'), icon: 'book', go: 'learn', keys: 'learn study track مذاكرة تعلم تراك' },
   { id: 'p:insights', kind: 'page', title: T('Insights', 'التحليلات'), icon: 'chart', go: 'insights', keys: 'insights analytics stats احصائيات' },
+  { id: 'p:tasks', kind: 'page', title: T('Tasks', 'المهام'), icon: 'check', go: 'tasks', keys: 'tasks todo to-do مهام مهمة' },
+  { id: 'p:profile', kind: 'page', title: T('Profile', 'ملفك'), icon: 'people', go: 'profile', keys: 'profile me photo skills assessment ملفي بياناتي صورة تقييم مهارات' },
+  { id: 'p:growth', kind: 'page', title: T('Goals & certificates', 'الأهداف والشهادات'), icon: 'target', go: 'growth', keys: 'goals courses certificates tips career development اهداف كورسات شهادات نصايح' },
+  { id: 'p:timeline', kind: 'page', title: T('Timeline', 'الخط الزمني'), icon: 'flag', go: 'timeline', keys: 'timeline history milestones خط زمني معالم' },
   { id: 'p:settings', kind: 'page', title: T('Settings', 'الإعدادات'), icon: 'settings', go: 'settings', keys: 'settings preferences' },
 ];
 const COMMANDS = () => [
   { id: 'c:add', kind: 'cmd', title: T('Add job', 'ضيف وظيفة'), icon: 'plus', run: () => app().addJob && app().addJob(), keys: 'new create add اضف', hint: 'N' },
+  { id: 'c:task', kind: 'cmd', title: T('New task', 'مهمة جديدة'), icon: 'check', run: () => import('./tasks.js').then(m => m.taskForm(null)), keys: 'task todo add مهمة' },
   { id: 'c:paste', kind: 'cmd', title: T('Paste a job post', 'الصق إعلان وظيفة'), icon: 'clipboard', run: () => app().addJob && app().addJob({ mode: 'paste' }), keys: 'paste import linkedin' },
   { id: 'c:study', kind: 'cmd', title: T('Log study session', 'سجّل مذاكرة'), icon: 'book', run: () => { if (location.hash.startsWith('#/learn')) window.dispatchEvent(new Event('jh:learnlog')); else { try { sessionStorage.setItem('jh:learnLog', '1'); } catch (_) {} location.hash = '#/learn'; } }, keys: 'log study session minutes مذاكرة سجل' },
   { id: 'c:theme', kind: 'cmd', title: T('Switch light / dark', 'بدّل فاتح / غامق'), icon: 'moon', run: toggleTheme, keys: 'theme dark light mode' },
@@ -128,7 +133,7 @@ export function onKey(e) {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || topLayer()) return;
   const k = e.key.toLowerCase();
   if (gAt && Date.now() - gAt < 1200) {
-    gAt = 0; const to = { h: 'home', j: 'jobs', c: 'calendar', p: 'companies', i: 'insights', s: 'settings', l: 'learn', r: 'review' }[k];
+    gAt = 0; const to = { h: 'home', j: 'jobs', c: 'calendar', p: 'companies', i: 'insights', s: 'settings', l: 'learn', r: 'review', t: 'tasks', m: 'profile', o: 'growth' }[k];
     if (to) { e.preventDefault(); location.hash = '#/' + to; } return;
   }
   if (k === 'g') { gAt = Date.now(); return; }

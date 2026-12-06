@@ -2,6 +2,7 @@
 import * as store from '../store.js';
 import { T, num, fmtDate, rel, plural, stageLabel } from '../i18n.js';
 import { html, raw, render, icon, $, $$, toast, drawer, modal, confirmBox, debounce, logo, stageDot } from '../ui.js';
+import * as RV from '../parity/reviews.js';
 
 const TYPES = ['recruiter', 'manager', 'peer', 'mentor', 'alumni', 'other'];
 const TYPE_LABEL = {
@@ -76,7 +77,7 @@ export function mount(host) {
       const cnt = store.counts(jobs);
       return html`<li><button type="button" class="cp-row" data-company="${c.id}">
         ${logo(c.name, 40)}
-        <span class="cp-main"><strong class="cp-name">${c.name}</strong><span class="muted small">${[c.industry, c.location].filter(Boolean).join(' · ') || T('No details yet', 'مفيش تفاصيل لسه')}</span></span>
+        <span class="cp-main"><strong class="cp-name">${c.name}</strong><span class="muted small">${[c.industry, c.location].filter(Boolean).join(' · ') || T('No details yet', 'مفيش تفاصيل لسه')}${RV.ratingChip(c)}</span></span>
         <span class="cp-stages" aria-label="${plural(jobs.length, ['job', 'jobs'], ['وظيفة واحدة', 'وظيفتين', 'وظايف', 'وظيفة'])}">${store.STAGES.filter(s => cnt[s]).map(s => html`<span class="cp-st" title="${stageLabel(s)}">${stageDot(s)}<span class="num">${num(cnt[s])}</span></span>`)}${jobs.length ? '' : html`<span class="faint small">${T('No jobs', 'مفيش وظايف')}</span>`}</span>
         <span class="cp-people small muted">${(c.contacts || []).length ? html`${icon('people', 14)}<span class="num">${num(c.contacts.length)}</span>` : ''}</span>
         <span class="cp-last small faint">${last ? rel(-store.daysBetween(store.iso(last))) : ''}</span>
@@ -147,7 +148,7 @@ export function openCompany(id) {
     d.setTitle(cc.name);
     const jobs = jobsOf(cc); const site = safeUrl(cc.website);
     render(d.body, html`
-      <div class="co-head">${logo(cc.name, 52)}<div><p class="muted">${[cc.industry, cc.location].filter(Boolean).join(' · ') || T('Add the industry and city', 'ضيف المجال والمدينة')}</p>
+      <div class="co-head">${logo(cc.name, 52)}<div><p class="muted">${[cc.industry, cc.location, cc.size ? T(cc.size + ' employees', cc.size + ' موظف') : ''].filter(Boolean).join(' · ') || T('Add the industry and city', 'ضيف المجال والمدينة')}${RV.ratingChip(cc)}</p>
         ${site ? html`<a href="${site}" target="_blank" rel="noopener" class="small">${icon('globe', 14)} ${site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>` : ''}</div>
         <button type="button" class="btn btn-sm co-edit" data-edit>${icon('edit', 14)}${T('Edit', 'عدّل')}</button></div>
       ${cc.notes ? html`<p class="co-notes">${cc.notes}</p>` : ''}
@@ -163,6 +164,7 @@ export function openCompany(id) {
             <button type="button" class="icon-btn" data-pedit="${i}" aria-label="${T('Edit', 'عدّل')} ${p.name}">${icon('edit', 16)}</button></span></li>`)}</ul>`
           : html`<p class="muted small">${T('Who do you know here? A referral is the fastest way in.', 'تعرف حد هنا؟ الترشيح أسرع طريق للوظيفة.')}</p>`}
         <button type="button" class="btn btn-sm" data-padd>${icon('plus', 14)}${T('Add person', 'ضيف شخص')}</button></section>
+      ${RV.section(cc)}
       <div class="co-danger"><button type="button" class="btn btn-ghost btn-sm" data-del>${icon('trash', 14)}${T('Delete company', 'امسح الشركة')}</button></div>`);
   };
   d.body.addEventListener('click', async e => {
@@ -179,6 +181,7 @@ export function openCompany(id) {
       }
     }
   });
+  RV.bind(d.body, () => store.db.companies.find(x => String(x.id) === String(id)));
   const off = store.on('change', draw);
   const close = d.close; d.close = () => { off(); close(); };
   draw();
@@ -195,6 +198,7 @@ export function editCompany(c) {
         <div class="field"><label for="co-ind">${T('Industry', 'المجال')}</label><input class="input" id="co-ind" name="industry" value="${c ? c.industry || '' : ''}" placeholder="${T('Fintech, e-commerce…', 'فينتك، تجارة إلكترونية…')}"></div>
         <div class="field"><label for="co-loc">${T('Location', 'المكان')}</label><input class="input" id="co-loc" name="location" value="${c ? c.location || '' : ''}"></div>
       </div>
+      ${RV.formFields(c)}
       <div class="field"><label for="co-web">${T('Website', 'الموقع')}</label><input class="input" id="co-web" name="website" dir="ltr" value="${c ? c.website || '' : ''}" placeholder="example.com"></div>
       <div class="field"><label for="co-notes">${T('Notes', 'ملاحظات')}</label><textarea class="textarea" id="co-notes" name="notes">${c ? c.notes || '' : ''}</textarea></div>
       <p class="form-err" data-err role="alert" hidden></p>
@@ -204,7 +208,7 @@ export function editCompany(c) {
   $('[data-cancel]', m.el).onclick = () => m.close();
   f.onsubmit = e => {
     e.preventDefault();
-    const v = Object.fromEntries(new FormData(f)); v.name = v.name.trim();
+    const v = Object.fromEntries(new FormData(f)); v.name = v.name.trim(); v.rating = v.rating ? +v.rating : '';
     const err = $('[data-err]', m.el);
     if (!v.name) { err.textContent = T('Write the company name.', 'اكتب اسم الشركة.'); err.hidden = false; $('#co-name', m.el).focus(); return; }
     const dup = store.db.companies.find(x => norm(x.name) === norm(v.name) && x !== c);

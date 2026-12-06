@@ -41,6 +41,7 @@ export function passwordProblem(p) {
 const STATUS = {
   off: ['Sync isn’t set up yet', 'المزامنة لسه متجهزتش'], signedout: ['Not signed in', 'مش داخل'], syncing: ['Syncing…', 'بيزامن…'],
   synced: ['Synced', 'متزامن'], offline: ['Offline — changes will sync later', 'مفيش نت — هيتزامن بعدين'], error: ['Sync problem', 'مشكلة في المزامنة'],
+  disabled: ['Account disabled', 'الحساب متوقف'],
 };
 export const statusText = s => T(...(STATUS[s] || STATUS.off));
 function lastText(t) { if (!t) return T('Not synced yet', 'لسه ماتزامنش'); return T('Last synced ', 'آخر مزامنة ') + fmtDate(new Date(t), { day: 'numeric', month: 'short' }) + ' · ' + fmtTime(new Date(t)); }
@@ -71,6 +72,7 @@ function accountMenu() {
       <div class="acc-who"><span class="acc-av lg">${initials(u.name || u.email)}</span><div><strong>${u.name || T('No name yet', 'من غير اسم')}</strong><p class="muted small">${u.email}</p></div></div>
       <p class="acc-line"><span class="acc-dot st-${s.status}"></span>${statusText(s.status)} · <span class="muted small">${lastText(s.lastSync)}</span></p>
       ${u.provider === 'password' && !u.verified ? html`<p class="acc-note small">${T('Confirm your email — we sent you a link.', 'أكّد الإيميل — بعتنالك لينك.')} <button type="button" class="linkish" data-m="verify">${T('Send again', 'ابعته تاني')}</button></p>` : ''}
+      ${s.admin ? html`<a class="btn acc-admin" href="#/admin" data-m="admin">${icon('shield', 15)}${s.superAdmin ? T('Admin panel · owner', 'لوحة المدير · المالك') : T('Admin panel', 'لوحة المدير')}</a>` : ''}
       <div class="acc-actions">
         <button type="button" class="btn" data-m="now">${icon('undo', 15)}${T('Sync now', 'زامن دلوقتي')}</button>
         <a class="btn" href="#/settings" data-m="settings">${icon('settings', 15)}${T('Account settings', 'إعدادات الحساب')}</a>
@@ -79,6 +81,7 @@ function accountMenu() {
   m.el.addEventListener('click', async e => {
     const a = e.target.closest('[data-m]'); if (!a) return;
     if (a.dataset.m === 'now') { await sync.syncNow().catch(() => {}); toast(statusText(sync.getState().status)); m.close(); }
+    if (a.dataset.m === 'admin') m.close();
     if (a.dataset.m === 'settings') { m.close(); setTimeout(() => { const x = document.getElementById('st-account'); x && x.scrollIntoView(); }, 300); }
     if (a.dataset.m === 'verify') { await sync.resendVerification().catch(() => {}); toast(T('Sent — check your inbox.', 'اتبعت — بُص على الإيميل.')); }
     if (a.dataset.m === 'out') { m.close(); askSignOut(); }
@@ -98,7 +101,11 @@ export function openAuth(mode = 'in') {
       ${mode !== 'reset' ? html`<button type="button" class="btn auth-google" data-a="google"><span class="g-mark" aria-hidden="true">G</span>${T('Continue with Google', 'كمّل بحساب جوجل')}</button>
         <p class="auth-or"><span>${T('or with email', 'أو بالإيميل')}</span></p>` : ''}
       <form class="auth-form" novalidate>
-        ${mode === 'up' ? html`<div class="field"><label for="au-name">${T('Your name', 'اسمك')}</label><input class="input" id="au-name" autocomplete="name" value="${store.pref('myName', '')}"></div>` : ''}
+        ${mode === 'up' ? html`<div class="field"><label for="au-name">${T('Your name', 'اسمك')}</label><input class="input" id="au-name" autocomplete="name" value="${store.pref('myName', '')}"></div>
+          <fieldset class="field au-type"><legend>${T('Account type', 'نوع الحساب')}</legend>
+            <div class="au-types"><label><input type="radio" name="au-type" value="personal" checked><span><strong>${T('Personal', 'شخصي')}</strong><small>${T('I’m looking for a job', 'بدوّر على شغل لنفسي')}</small></span></label>
+            <label><input type="radio" name="au-type" value="company"><span><strong>${T('Company', 'شركة')}</strong><small>${T('We hire or track candidates', 'بنوظّف أو بنتابع مرشحين')}</small></span></label></div></fieldset>
+          <div class="field" data-company hidden><label for="au-company">${T('Company name', 'اسم الشركة')}</label><input class="input" id="au-company" autocomplete="organization"></div>` : ''}
         <div class="field"><label for="au-email">${T('Email', 'الإيميل')}</label><input class="input" id="au-email" type="email" autocomplete="email" dir="ltr" required autofocus></div>
         ${mode !== 'reset' ? html`<div class="field"><label for="au-pass">${T('Password', 'كلمة السر')}</label>
           <div class="pass-wrap"><input class="input" id="au-pass" type="password" dir="ltr" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}" required>
@@ -117,6 +124,7 @@ export function openAuth(mode = 'in') {
   };
   const err = msg => { const p = $('.auth-err', m.body); p.textContent = msg; p.hidden = !msg; };
   const busy = on => { $$('button, input', m.body).forEach(x => { x.disabled = on; }); };
+  m.body.addEventListener('change', e => { if (e.target.name === 'au-type') { const c = $('[data-company]', m.body); if (c) c.hidden = e.target.value !== 'company'; } });
   m.body.addEventListener('click', async e => {
     const a = e.target.closest('[data-a]'); if (!a) return;
     if (a.dataset.a === 'peek') { const i = $('#au-pass', m.body); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; a.setAttribute('aria-pressed', String(show)); return; }
@@ -132,7 +140,10 @@ export function openAuth(mode = 'in') {
     busy(true);
     try {
       if (mode === 'reset') { await sync.resetPassword(email); busy(false); toast(T('Check your email for the link.', 'بُص على الإيميل، اللينك وصلك.')); mode = 'in'; draw(); return; }
-      if (mode === 'up') { await sync.signUp({ name, email, password: pass }); if (name && !store.pref('myName', '')) store.setPref('myName', name); }
+      if (mode === 'up') {
+        const accountType = (($('input[name="au-type"]:checked', m.body) || {}).value) || 'personal', companyName = (($('#au-company', m.body) || {}).value || '').trim();
+        if (accountType === 'company' && !companyName) { busy(false); return err(T('Write the company name.', 'اكتب اسم الشركة.')); }
+        await sync.signUp({ name, email, password: pass, accountType, companyName }); if (name && !store.pref('myName', '')) store.setPref('myName', name); }
       else await sync.signIn({ email, password: pass });
       done();
     } catch (x) { busy(false); err(errText(x)); }
@@ -152,7 +163,30 @@ function choose(title, lead, options) {
     m.el.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { picked = b.dataset.c; m.close(); } });
   });
 }
-sync.onAsk(kind => kind === 'merge' ? choose(T('You have data here and in your account', 'عندك بيانات هنا وفي حسابك'),
+sync.onNotice(kind => {
+  if (kind !== 'disabled') return;
+  const m = modal({ title: T('Your account is disabled', 'حسابك متوقف'), body: html`<p class="muted">${T('An admin turned off this account, so you were signed out and sync stopped. Your data on this device is still here. Contact the site admin if this is a mistake.', 'المدير وقّف الحساب ده، فخرجت والمزامنة وقفت. بياناتك على الجهاز ده لسه موجودة. كلّم مدير الموقع لو ده غلط.')}</p>
+    <div class="confirm-actions"><button type="button" class="btn btn-primary" data-ok>${T('OK', 'تمام')}</button></div>` });
+  m.el.classList.add('acc-off'); $('[data-ok]', m.el).onclick = () => m.close();
+  if (location.hash.startsWith('#/admin')) location.hash = '#/home';
+});
+function askType() {
+  return new Promise(res => {
+    let out = null;
+    const m = modal({ title: T('One quick question', 'سؤال سريع'), label: T('Account type', 'نوع الحساب'), onClose: () => res(out), body: html`<p class="muted acc-lead">${T('Is this a personal account or a company account?', 'الحساب ده شخصي ولا لشركة؟')}</p>
+      <div class="acc-choices"><button type="button" class="acc-choice primary" data-t="personal"><strong>${T('Personal', 'شخصي')}</strong><span>${T('I’m looking for a job', 'بدوّر على شغل لنفسي')}</span></button>
+      <button type="button" class="acc-choice" data-t="company"><strong>${T('Company', 'شركة')}</strong><span>${T('We hire or track candidates', 'بنوظّف أو بنتابع مرشحين')}</span></button></div>
+      <div class="field" data-company hidden><label for="at-company">${T('Company name', 'اسم الشركة')}</label><input class="input" id="at-company" autocomplete="organization"><button type="button" class="btn btn-primary" data-save>${T('Save', 'احفظ')}</button></div>` });
+    m.el.classList.add('acc-ask', 'acc-type');
+    m.el.addEventListener('click', e => {
+      const b = e.target.closest('[data-t]');
+      if (b && b.dataset.t === 'personal') { out = { type: 'personal' }; m.close(); }
+      if (b && b.dataset.t === 'company') { $('[data-company]', m.el).hidden = false; $('#at-company', m.el).focus(); }
+      if (e.target.closest('[data-save]')) { out = { type: 'company', company: $('#at-company', m.el).value.trim() }; m.close(); }
+    });
+  });
+}
+sync.onAsk(kind => kind === 'accountType' ? askType() : kind === 'merge' ? choose(T('You have data here and in your account', 'عندك بيانات هنا وفي حسابك'),
   T('Choose what to keep. Nothing is deleted until you pick.', 'اختار تعمل إيه. مفيش حاجة هتتمسح لحد ما تختار.'), [
     { id: 'merge', primary: true, title: T('Merge both', 'ادمج الاتنين'), hint: T('Jobs from both, the newest edit wins.', 'وظايف الاتنين مع بعض، والتعديل الأحدث يكسب.') },
     { id: 'keep', title: T('Keep this device’s data', 'خلّي بيانات الجهاز ده'), hint: T('Replaces what’s in your account.', 'هتحل محل اللي في حسابك.') },

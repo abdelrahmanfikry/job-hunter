@@ -78,7 +78,7 @@ function body(j) {
   const companies = S.db.companies.map(c => c.name);
   const hist = histItems(j);
   const lastF = j.lastFollowUp ? S.daysBetween(j.lastFollowUp) : null;
-  const sections = [['ov', T('Overview', 'نظرة عامة')], ['next', T('Next step', 'الخطوة الجاية')], ['match', T('Match', 'المطابقة')], ...(showPrep ? [['prep', T('Prep', 'التحضير')]] : []), ['notes', T('Notes', 'ملاحظات')], ['hist', T('History', 'السجل')]];
+  const sections = [['ov', T('Overview', 'نظرة عامة')], ['next', T('Next step', 'الخطوة الجاية')], ['match', T('Match', 'المطابقة')], ...(showPrep ? [['prep', T('Prep', 'التحضير')]] : []), ['notes', T('Notes', 'ملاحظات')], ['extra', T('Tasks & files', 'المهام والملفات')], ['hist', T('History', 'السجل')]];
   return html`
   <div class="jd">
     <div class="jd-head">${logo(j.company, 48)}
@@ -155,6 +155,8 @@ function body(j) {
       <p class="saved-hint small faint" aria-live="polite"></p>
     </section>
 
+    <section id="jd-extra" class="jd-sec" data-jobextra="${j.id}"></section>
+
     <section id="jd-hist" class="jd-sec">
       <h3 class="jd-h">${T('History', 'السجل')}</h3>
       ${hist.length ? html`<ol class="timeline">${hist.map(h => html`<li><span class="dot st-${h.status}"></span>
@@ -212,6 +214,7 @@ export function openJob(id) {
     const sc = layer.body.scrollTop, fid = document.activeElement && layer.el.contains(document.activeElement) ? document.activeElement.id : null;
     layer.setTitle('');
     render(layer.body, body(jj)); paintPager();
+    import('../parity/docs.js').then(m => m.mountJobExtras($('[data-jobextra]', layer.body), jj)).catch(e => console.error(e));   // المهام والملفات بتاعة الوظيفة
     if (keepScroll) { layer.body.scrollTop = sc; if (fid) { const f = document.getElementById(fid); f && f.focus(); } } else layer.body.scrollTop = 0;
   }
   function save(patch, quiet) {

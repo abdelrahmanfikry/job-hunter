@@ -3,6 +3,7 @@ import * as store from '../store.js';
 import { T, isAr, num, fmtDate, fmtTime, rel, stageLabel, plural } from '../i18n.js';
 import { html, render, icon, raw, toast, logo, $ } from '../ui.js';
 import { studyCard } from '../learn/block.js';
+import { tasksCard, onTasksCardClick } from '../parity/blocks.js';
 
 export const FILTER_KEY = 'jh:jobsFilter';   // تسليم للشاشة الوظايف: sessionStorage['jh:jobsFilter'] = stage
 const STAGES = ['saved', 'applied', 'interview', 'offer', 'rejected'];
@@ -206,7 +207,7 @@ function page() {
     ${demoBanner()}
     <div class="home-grid">
       <div class="home-main">${nextUpCard()}${ribbon()}</div>
-      <div class="home-side">${studyCard()}${goalCard()}${activity()}</div>
+      <div class="home-side">${tasksCard()}${studyCard()}${goalCard()}${activity()}</div>
     </div>`;
 }
 
@@ -218,6 +219,7 @@ export function mount(el) {
   const offP = store.on('pref', paint);
   el.addEventListener('click', onClick);
   function onClick(e) {
+    if (onTasksCardClick(e)) return;
     const seg = e.target.closest('[data-stage]');
     if (seg) { e.preventDefault(); try { sessionStorage.setItem(FILTER_KEY, seg.dataset.stage); } catch (_) {} location.hash = '#/jobs'; return; }
     const b = e.target.closest('[data-a]'); if (!b) return;

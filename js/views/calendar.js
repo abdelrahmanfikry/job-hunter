@@ -9,6 +9,7 @@ const KIND = {
   follow: { st: 'applied', label: () => T('Follow-up due', 'ميعاد متابعة') },
   decide: { st: 'offer', label: () => T('Offer decision', 'الرد على العرض') },
   event: { st: 'event', label: () => T('Event', 'ميعاد') },
+  task: { st: 'task', label: () => T('Task', 'مهمة') },
 };
 
 // كل المواعيد من البيانات (من غير ما نخزّن نسخة تانية)
@@ -29,6 +30,11 @@ export function items(from, to) {
     const at = e.date ? (e.time ? e.date + 'T' + e.time : e.date) : null;
     push('event', at, { ev: e, timed: !!e.time, job: e.jobId != null ? store.job(e.jobId) : null });
   }
+  for (const t of (store.db.tasks || [])) {   // المهام اللي ليها ميعاد (المتأخرة بتظهر النهارده)
+    if (!t || t.completed || !t.dueDate) continue;
+    const d = store.parse(t.dueDate), td = startOfDay(new Date());
+    push('task', d && d < td && (!from || from <= td) ? td : t.dueDate, { task: t, overdue: d < td, job: t.jobId != null ? store.job(t.jobId) : null });
+  }
   return out.sort((a, b) => a.date - b.date);
 }
 const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -36,6 +42,7 @@ const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 function title(it) {
   const j = it.job;
   if (it.kind === 'event') return it.ev.title || T('Untitled', 'من غير اسم');
+  if (it.kind === 'task') return it.task.title;
   if (it.kind === 'interview') return T(`Interview · ${j.company}`, `مقابلة · ${j.company}`);
   if (it.kind === 'deadline') return T(`Apply to ${j.company}`, `قدّم على ${j.company}`);
   if (it.kind === 'follow') return T(`Follow up with ${j.company}`, `تابع مع ${j.company}`);
@@ -59,9 +66,9 @@ function agenda() {
       <div class="ag-items"><h3 class="ag-h">${head}${diff > 1 ? html` <span class="muted small">· ${rel(diff)}</span>` : ''}</h3>
       <ul>${arr.map(it => html`<li class="ag-it k-${it.kind}" data-kind="${it.kind}">
         <span class="ag-bar st-${KIND[it.kind].st}"></span>
-        <button type="button" class="ag-main" data-a="${it.kind === 'event' ? 'edit' : 'open'}" data-id="${it.job ? it.job.id : ''}" data-ev="${it.ev ? it.ev.id : ''}">
+        <button type="button" class="ag-main" data-a="${it.kind === 'event' ? 'edit' : it.kind === 'task' ? 'task' : 'open'}" data-id="${it.job ? it.job.id : ''}" data-ev="${it.ev ? it.ev.id : ''}" data-task="${it.task ? it.task.id : ''}">
           <span class="ag-t">${title(it)}</span>
-          <span class="small muted">${it.timed ? fmtTime(it.date) + ' · ' : ''}${KIND[it.kind].label()}${it.job && it.kind !== 'event' ? ' · ' + it.job.title : ''}${it.overdue ? ' · ' + T('overdue', 'متأخر') : ''}</span>
+          <span class="small muted">${it.timed ? fmtTime(it.date) + ' · ' : ''}${KIND[it.kind].label()}${it.job && it.kind !== 'event' && it.kind !== 'task' ? ' · ' + it.job.title : ''}${it.kind === 'task' && it.job ? ' · ' + it.job.company : ''}${it.overdue ? ' · ' + T('overdue', 'متأخر') : ''}</span>
         </button></li>`)}</ul></div></li>`;
   })}</ol>`;
 }
@@ -82,7 +89,7 @@ function month(cursor) {
       const k = store.iso(d), its = all.filter(it => store.iso(it.date) === k);
       return html`<div role="gridcell" class="mo-cell${d.getMonth() !== m ? ' out' : ''}${k === today ? ' is-today' : ''}" data-day="${k}">
         <span class="mo-n num">${num(d.getDate())}</span>
-        ${its.slice(0, 3).map(it => html`<button type="button" class="mo-ev st-${KIND[it.kind].st}" data-a="${it.kind === 'event' ? 'edit' : 'open'}" data-id="${it.job ? it.job.id : ''}" data-ev="${it.ev ? it.ev.id : ''}" title="${title(it)}">${title(it)}</button>`)}
+        ${its.slice(0, 3).map(it => html`<button type="button" class="mo-ev st-${KIND[it.kind].st}" data-a="${it.kind === 'event' ? 'edit' : it.kind === 'task' ? 'task' : 'open'}" data-id="${it.job ? it.job.id : ''}" data-ev="${it.ev ? it.ev.id : ''}" data-task="${it.task ? it.task.id : ''}" title="${title(it)}">${title(it)}</button>`)}
         ${its.length > 3 ? html`<span class="mo-more small muted">+${num(its.length - 3)}</span>` : ''}
       </div>`;
     })}</div></div>`;
@@ -97,7 +104,7 @@ export function ics(list = items(startOfDay(new Date()), null)) {
   const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
   const ev = list.map((it, i) => {
     const timed = !!it.timed, end = timed ? new Date(it.date.getTime() + 60 * 60000) : new Date(it.date.getFullYear(), it.date.getMonth(), it.date.getDate() + 1);
-    return ['BEGIN:VEVENT', `UID:jh-${it.kind}-${it.job ? it.job.id : it.ev.id}-${icsDate(it.date, timed)}-${i}@job-hunter`, `DTSTAMP:${stamp}`,
+    return ['BEGIN:VEVENT', `UID:jh-${it.kind}-${it.task ? 't' + it.task.id : it.job ? it.job.id : it.ev ? it.ev.id : i}-${icsDate(it.date, timed)}-${i}@job-hunter`, `DTSTAMP:${stamp}`,
       timed ? `DTSTART:${icsDate(it.date, true)}` : `DTSTART;VALUE=DATE:${icsDate(it.date)}`,
       timed ? `DTEND:${icsDate(end, true)}` : `DTEND;VALUE=DATE:${icsDate(end)}`,
       `SUMMARY:${icsText(title(it))}`, it.job ? `DESCRIPTION:${icsText(it.job.title + (it.job.url ? '\n' + it.job.url : ''))}` : '', 'END:VEVENT'].filter(Boolean).join('\r\n');
@@ -171,6 +178,7 @@ export function mount(el) {
     if (a === 'new') eventForm(null);
     if (a === 'ics') { const list = items(startOfDay(new Date()), null); if (!list.length) { toast(T('Nothing upcoming to export', 'مفيش مواعيد جاية تتصدّر')); return; } download('job-hunter.ics', ics(list), 'text/calendar'); toast(T(`Exported ${list.length} items`, `اتصدّر ${num(list.length)} ميعاد`)); }
     if (a === 'open' && b.dataset.id && window.JHApp) window.JHApp.openJob(b.dataset.id);
+    if (a === 'task' && b.dataset.task) import('./tasks.js').then(m => { const t = store.task(b.dataset.task); if (t) m.taskForm(t); });
     if (a === 'edit' && b.dataset.ev) { const ev = store.events().find(x => String(x.id) === String(b.dataset.ev)); if (ev) eventForm(ev); }
   };
   el.addEventListener('click', onClick);

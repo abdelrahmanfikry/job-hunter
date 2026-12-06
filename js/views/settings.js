@@ -98,7 +98,7 @@ export function mount(host) {
       </section>
 
       <section class="st-sec card" id="st-profile" aria-labelledby="h-profile"><h2 id="h-profile">${T('Profile', 'بياناتك')}</h2>
-        <p class="muted small">${T('Used in your emails and to match jobs to your skills.', 'بتتستخدم في الرسايل وفي مطابقة الوظايف لمهاراتك.')}</p>
+        <p class="muted small">${T('Used in your emails and to match jobs to your skills.', 'بتتستخدم في الرسايل وفي مطابقة الوظايف لمهاراتك.')} <a href="#/profile">${T('Full profile, photo & skill ratings', 'ملفك كامل والصورة وتقييم المهارات')}</a></p>
         <div class="grid-2">
           <div class="field"><label for="s-name">${T('Your name', 'اسمك')}</label><input class="input" id="s-name" data-pref="myName" value="${p('myName')}" autocomplete="name"></div>
           <div class="field"><label for="s-role">${T('Role you are looking for', 'الوظيفة اللي بتدوّر عليها')}</label><input class="input" id="s-role" data-pref="targetRole" value="${p('targetRole')}" placeholder="${T('Frontend developer', 'مطوّر فرونت إند')}"></div>
@@ -134,6 +134,7 @@ export function mount(host) {
             <button type="button" role="radio" aria-checked="${!isAr()}" data-lang="en" lang="en">English</button></div></div>
         <div class="st-row"><div><span class="st-l" id="l-theme">${T('Theme', 'الألوان')}</span></div>
           <div class="seg" role="radiogroup" aria-labelledby="l-theme">${[['system', T('Automatic', 'تلقائي')], ['light', T('Light', 'فاتح')], ['dark', T('Dark', 'غامق')]].map(([v, l]) => html`<button type="button" role="radio" aria-checked="${theme === v}" data-theme-set="${v}">${l}</button>`)}</div></div>
+        <div data-parity-appearance></div>
       </section>
 
       <section class="st-sec card" id="st-data" aria-labelledby="h-data"><h2 id="h-data">${T('Your data', 'بياناتك والنسخ الاحتياطي')}</h2>
@@ -159,6 +160,8 @@ export function mount(host) {
   let offAcc = null;
   import('./account.js').then(m => { const b = $('[data-account-settings]', el); if (b) offAcc = m.mountSettings(b); }).catch(e => console.error(e));
   chipsField($('[data-skills]', el));
+  let offPa = null;
+  import('../parity/appearance.js').then(m => { const b = $('[data-parity-appearance]', el); if (b) offPa = m.mountAppearanceSettings(b); }).catch(e => console.error(e));
   const summary = () => { const s = $('[data-summary]', el); if (!s) return; s.textContent = store.demo() ? T('You are looking at sample data — it is not saved.', 'إنت بتتفرج على بيانات تجريبية — مش بتتحفظ.')
     : T(`${store.db.jobs.length} jobs · ${store.db.companies.length} companies saved.`, `${plural(store.db.jobs.length, ['', ''], ['وظيفة واحدة', 'وظيفتين', 'وظايف', 'وظيفة'])} و${plural(store.db.companies.length, ['', ''], ['شركة واحدة', 'شركتين', 'شركات', 'شركة'])} محفوظين.`); };
   summary();
@@ -200,7 +203,7 @@ export function mount(host) {
   }, { rootMargin: '-30% 0px -60% 0px' }) : null;
   io && $$('.st-sec', el).forEach(s => io.observe(s));
   const off = store.on('change', summary);
-  return () => { off(); io && io.disconnect(); offAcc && offAcc(); };
+  return () => { off(); io && io.disconnect(); offAcc && offAcc(); offPa && offPa(); };
 }
 
 export function shortcutList() {
