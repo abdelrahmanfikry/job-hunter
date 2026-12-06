@@ -2,6 +2,7 @@
 import * as store from '../store.js';
 import { T, isAr, setLang, stageLabel } from '../i18n.js';
 import { html, render, icon, $, $$, toast, download, modal, logo, stageDot, topLayer } from '../ui.js';
+import { ROADMAPS } from '../learn/roadmaps.js';
 import { people } from './companies.js';
 import { shortcutList } from './settings.js';
 
@@ -29,6 +30,7 @@ const PAGES = () => [
   { id: 'p:jobs', kind: 'page', title: T('Jobs', 'الوظايف'), icon: 'jobs', go: 'jobs', keys: 'jobs board pipeline' },
   { id: 'p:calendar', kind: 'page', title: T('Calendar', 'التقويم'), icon: 'calendar', go: 'calendar', keys: 'calendar interviews مقابلات' },
   { id: 'p:companies', kind: 'page', title: T('Companies & people', 'الشركات والناس'), icon: 'building', go: 'companies', keys: 'companies people contacts ناس' },
+  { id: 'p:review', kind: 'page', title: T('Weekly review', 'مراجعة الأسبوع'), icon: 'review', go: 'review', keys: 'review week weekly مراجعة الأسبوع' },
   { id: 'p:learn', kind: 'page', title: T('Learn', 'التعلّم'), icon: 'book', go: 'learn', keys: 'learn study track مذاكرة تعلم تراك' },
   { id: 'p:insights', kind: 'page', title: T('Insights', 'التحليلات'), icon: 'chart', go: 'insights', keys: 'insights analytics stats احصائيات' },
   { id: 'p:settings', kind: 'page', title: T('Settings', 'الإعدادات'), icon: 'settings', go: 'settings', keys: 'settings preferences' },
@@ -54,6 +56,10 @@ function index() {
     run: () => { location.hash = '#/companies'; import('./companies.js').then(m => setTimeout(() => m.openCompany(c.id), 60)); } }));
   people().forEach(p => out.push({ id: 'pe:' + (p.email || p.name + p.company), kind: 'person', title: p.name, sub: [p.role, p.company].filter(Boolean).join(' · '), icon: 'people', keys: p.email + ' ' + p.company,
     run: () => { location.hash = '#/companies/people'; } }));
+  // خرايط المسارات (من موقع Career Roadmaps)
+  ROADMAPS.forEach(r => out.push({ id: 'rm:' + r.id, kind: 'page', title: T('Open roadmap: ', 'افتح مسار: ') + T(r.t[0], r.t[1]), icon: 'flag', go: 'learn/roadmaps/' + r.id,
+    keys: r.t.join(' ') + ' roadmap مسار خريطة ' + r.skills.join(' ') + ' ' + r.steps.flatMap(st => st.tools).join(' ') }));
+  out.push({ id: 'p:roadmaps', kind: 'page', title: T('Career roadmaps', 'خرايط المسارات'), icon: 'flag', go: 'learn/roadmaps', keys: 'roadmaps roadmap career مسارات خرايط' });
   return out.concat(PAGES(), COMMANDS());
 }
 const GROUP = { cmd: () => T('Actions', 'أوامر'), page: () => T('Go to', 'روح لـ'), job: () => T('Jobs', 'وظايف'), company: () => T('Companies', 'شركات'), person: () => T('People', 'ناس'), recent: () => T('Recent', 'آخر حاجات') };
@@ -122,7 +128,7 @@ export function onKey(e) {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || topLayer()) return;
   const k = e.key.toLowerCase();
   if (gAt && Date.now() - gAt < 1200) {
-    gAt = 0; const to = { h: 'home', j: 'jobs', c: 'calendar', p: 'companies', i: 'insights', s: 'settings', l: 'learn' }[k];
+    gAt = 0; const to = { h: 'home', j: 'jobs', c: 'calendar', p: 'companies', i: 'insights', s: 'settings', l: 'learn', r: 'review' }[k];
     if (to) { e.preventDefault(); location.hash = '#/' + to; } return;
   }
   if (k === 'g') { gAt = Date.now(); return; }

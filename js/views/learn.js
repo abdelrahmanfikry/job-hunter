@@ -3,10 +3,11 @@ import * as store from '../store.js';
 import * as E from '../learn/engine.js';
 import { TRACKS } from '../learn/tracks.js';
 import { armReminder } from '../learn/remind.js';
+import { roadmapsTab, bindRoadmaps, afterPaint } from '../learn/roadmaps-view.js';
 import { T, isAr, num, fmtDate, plural } from '../i18n.js';
 import { html, render, icon, raw, toast, modal, confirmBox, download, $, $$ } from '../ui.js';
 
-const TABS = () => [['today', T('Today', 'النهارده')], ['plan', T('Plan', 'الخطة')], ['tracks', T('Tracks', 'التراكات')], ['stats', T('Progress', 'التقدّم')]];
+const TABS = () => [['today', T('Today', 'النهارده')], ['plan', T('Plan', 'الخطة')], ['tracks', T('Tracks', 'التراكات')], ['roadmaps', T('Roadmaps', 'الخرايط')], ['stats', T('Progress', 'التقدّم')]];
 const tt = x => (Array.isArray(x) ? (isAr() ? x[1] || x[0] : x[0]) : String(x || ''));
 const mins = n => isAr() ? (n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : num(n) + ' دقيقة') : n + ' min';
 const hrs = n => n >= 60 ? (isAr() ? num(Math.floor(n / 60)) + ' س ' + (n % 60 ? num(n % 60) + ' د' : '') : Math.floor(n / 60) + 'h ' + (n % 60 ? (n % 60) + 'm' : '')) : mins(n);
@@ -279,6 +280,7 @@ function statsTab() {
 }
 
 function page(tab) {
+  if (tab === 'roadmaps') return html`${tabsBar(tab)}${roadmapsTab(location.hash.split('/')[3], S)}`;   // خرايط المسارات (من موقع Career Roadmaps)
   if (!E.followed(S).length && tab !== 'tracks') return html`${tabsBar('tracks')}${pickTracks(true)}`;
   return html`${tabsBar(tab)}${tab === 'plan' ? planTab() : tab === 'tracks' ? tracksTab() : tab === 'stats' ? statsTab() : todayTab()}`;
 }
@@ -407,18 +409,21 @@ function importTrack() {
 export function mount(el, ctx) {
   S = E.load();
   el.classList.add('learn');
-  const tabOf = () => (location.hash.split('/')[2] || 'today');
-  let tab = tabOf();
+  const tabOf = () => ((location.hash.split('/')[2] || 'today').split('?')[0]);
+  const subOf = () => location.hash.split('/').slice(3).join('/');
+  let tab = tabOf(), sub = subOf();
   const paint = () => {
     const y = scrollY; render(el, page(tab)); if (Math.abs(scrollY - y) > 2) scrollTo(0, y);
+    if (tab === 'roadmaps') afterPaint(el);
     const err = el.querySelector('.ln-err'); void err;
   };
   paint();
   armReminder();
   try { if (sessionStorage.getItem('jh:learnLog')) { sessionStorage.removeItem('jh:learnLog'); setTimeout(() => quickLog(), 0); } } catch (_) {}
-  const onHash = () => { if (!location.hash.startsWith('#/learn')) return; const t = tabOf(); if (t !== tab) { tab = t; paint(); } };
+  const onHash = () => { if (!location.hash.startsWith('#/learn')) return; const t = tabOf(), u = subOf(); if (t !== tab || u !== sub) { const moved = tab === 'roadmaps' && t === 'roadmaps' && u.split('?')[0] !== sub.split('?')[0]; tab = t; sub = u; paint(); if (moved) scrollTo(0, 0); } };
   addEventListener('hashchange', onHash);
   const onLog = () => quickLog(); addEventListener('jh:learnlog', onLog);
+  const offRm = bindRoadmaps(el, { getL: () => S, commitL: commit, repaint: () => paint() });
   const offL = store.on('learn', () => paint());
   const offC = store.on('change', () => { if (tab === 'today') paint(); });
   const offP = store.on('pref', () => { if (tab === 'today') paint(); });
@@ -490,5 +495,5 @@ export function mount(el, ctx) {
     else if (a === 'import') importTrack();
     else if (a === 'export') { const t = E.findTrack(S, id); download('track-' + id + '.json', JSON.stringify({ app: 'job-hunter-track', v: 1, t: t.t, skills: t.skills, modules: t.modules }, null, 2), 'application/json'); }
   });
-  return () => { clearInterval(tick); removeEventListener('hashchange', onHash); removeEventListener('jh:learnlog', onLog); offL(); offC(); offP(); };
+  return () => { clearInterval(tick); removeEventListener('hashchange', onHash); removeEventListener('jh:learnlog', onLog); offRm(); offL(); offC(); offP(); };
 }

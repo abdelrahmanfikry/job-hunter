@@ -126,8 +126,8 @@ export function mount(host) {
       <section class="st-sec card" id="st-appearance" aria-labelledby="h-app"><h2 id="h-app">${T('Appearance', 'الشكل واللغة')}</h2>
         <div class="st-row"><div><span class="st-l" id="l-lang">${T('Language', 'اللغة')}</span></div>
           <div class="seg" role="radiogroup" aria-labelledby="l-lang">
-            <button type="button" role="radio" aria-checked="${isAr()}" data-lang="ar">العربية</button>
-            <button type="button" role="radio" aria-checked="${!isAr()}" data-lang="en">English</button></div></div>
+            <button type="button" role="radio" aria-checked="${isAr()}" data-lang="ar" lang="ar">العربية</button>
+            <button type="button" role="radio" aria-checked="${!isAr()}" data-lang="en" lang="en">English</button></div></div>
         <div class="st-row"><div><span class="st-l" id="l-theme">${T('Theme', 'الألوان')}</span></div>
           <div class="seg" role="radiogroup" aria-labelledby="l-theme">${[['system', T('Automatic', 'تلقائي')], ['light', T('Light', 'فاتح')], ['dark', T('Dark', 'غامق')]].map(([v, l]) => html`<button type="button" role="radio" aria-checked="${theme === v}" data-theme-set="${v}">${l}</button>`)}</div></div>
       </section>

@@ -103,8 +103,8 @@ function cvPane(box) {
         <button type="button" class="icon-btn" data-a="rename" aria-label="${T('Rename', 'غيّر الاسم')}" title="${T('Rename', 'غيّر الاسم')}">${icon('edit', 16)}</button>
         <button type="button" class="btn btn-sm" data-a="dup">${icon('plus', 14)}${T('New version', 'نسخة جديدة')}</button>
         <div class="seg cv-seg" role="radiogroup" aria-label="${T('CV language', 'لغة السيرة')}">
-          <button type="button" role="radio" data-a="lang" data-v="en" aria-checked="${v.lang === 'en'}">English</button>
-          <button type="button" role="radio" data-a="lang" data-v="ar" aria-checked="${v.lang === 'ar'}">عربي</button></div>
+          <button type="button" role="radio" data-a="lang" data-v="en" aria-checked="${v.lang === 'en'}" lang="en">English</button>
+          <button type="button" role="radio" data-a="lang" data-v="ar" aria-checked="${v.lang === 'ar'}" lang="ar">العربية</button></div>
         <div class="seg cv-seg" role="radiogroup" aria-label="${T('Template', 'القالب')}">
           <button type="button" role="radio" data-a="tpl" data-v="clean" aria-checked="${v.template === 'clean'}">${T('Clean', 'بسيط')}</button>
           <button type="button" role="radio" data-a="tpl" data-v="modern" aria-checked="${v.template === 'modern'}">${T('Modern', 'حديث')}</button></div>
@@ -456,7 +456,7 @@ function letterPane(box) {
         <div class="field"><span class="label">${T('Tone', 'الأسلوب')}</span><div class="seg" role="radiogroup" data-x="tone">
           ${[['formal', T('Formal', 'رسمي')], ['friendly', T('Friendly', 'ودود')], ['short', T('Short', 'مختصر')]].map(([k, l]) => html`<button type="button" role="radio" data-v="${k}" aria-checked="${st.tone === k}">${l}</button>`)}</div></div>
         <div class="field"><span class="label">${T('Language', 'اللغة')}</span><div class="seg" role="radiogroup" data-x="lang">
-          <button type="button" role="radio" data-v="en" aria-checked="${st.lang === 'en'}">English</button><button type="button" role="radio" data-v="ar" aria-checked="${st.lang === 'ar'}">عربي</button></div></div>
+          <button type="button" role="radio" data-v="en" aria-checked="${st.lang === 'en'}" lang="en">English</button><button type="button" role="radio" data-v="ar" aria-checked="${st.lang === 'ar'}" lang="ar">العربية</button></div></div>
         ${versions.length ? html`<div class="field"><label for="ltCv">${T('Use highlights from', 'خد الإنجازات من')}</label><select id="ltCv" class="select" data-x="cv">
           <option value="">${T('No CV', 'من غير سيرة')}</option>${versions.map(x => html`<option value="${x.id}" ${x.id === st.cv ? raw('selected') : ''}>${x.name}</option>`)}</select></div>`
           : html`<p class="hint">${T('Tip: build a CV first and the letter will quote your best result.', 'نصيحة: اعمل سيرتك الأول والخطاب هياخد أحسن نتيجة ليك منها.')}</p>`}
@@ -561,6 +561,7 @@ function practice(roleId, onDone) {
       <div class="pr-rate" role="radiogroup" aria-label="${T('How did it go?', 'كانت عاملة إزاي؟')}"><span class="small">${T('How did it go?', 'كانت عاملة إزاي؟')}</span>
         ${[1, 2, 3, 4, 5].map(n => html`<button type="button" role="radio" aria-checked="false" data-r="${n}" aria-label="${n}">★</button>`)}</div>
       <div class="form-actions"><button type="button" class="btn" data-p="pause">${T('Pause', 'وقّف')}</button><span class="grow"></span>
+        <button type="button" class="btn" data-p="voice">${T('Answer out loud', 'جاوب بصوتك')}</button>
         <button type="button" class="btn" data-p="skip">${T('Skip', 'تخطّى')}</button><button type="button" class="btn btn-primary" data-p="next" autofocus>${T('Done — next question', 'خلصت — السؤال الجاي')}</button></div></div>` });
   const $q = $('.pr-q', m.el), $t = $('.pr-time', m.el), $bar = $('.pr-bar i', m.el), $star = $('.pr-star', m.el);
   function tick() { const s = elapsed + (paused ? 0 : (Date.now() - t0) / 1000); $t.textContent = fmtSecs(s); $bar.style.width = Math.min(100, s / 120 * 100) + '%'; $bar.classList.toggle('over', s > 150); return s; }
@@ -576,6 +577,12 @@ function practice(roleId, onDone) {
     const r = e.target.closest('[data-r]'); if (r) { rating = +r.dataset.r; $$('[data-r]', m.el).forEach(b => b.setAttribute('aria-checked', String(+b.dataset.r <= rating))); return; }
     const p = e.target.closest('[data-p]'); if (!p) return;
     if (p.dataset.p === 'pause') { if (paused) { t0 = Date.now(); paused = false; p.textContent = T('Pause', 'وقّف'); } else { elapsed += (Date.now() - t0) / 1000; paused = true; p.textContent = T('Resume', 'كمّل'); } tick(); }
+    if (p.dataset.p === 'voice') {   // تمرين بالصوت على نفس السؤال: تحليل السرعة والحشو وSTAR
+      let box = $('.pr-voice', m.el); if (!box) { box = document.createElement('div'); box.className = 'pr-voice'; $('.pr-q', m.el).after(box); }
+      if (box._clean) box._clean();
+      import('../grow/voice.js').then(v => { box._clean = v.mountVoicePractice(box, { question: q, lang: isAr() ? 'ar' : 'en', reqs: [] }); });
+      return;
+    }
     if (p.dataset.p === 'skip') start();
     if (p.dataset.p === 'next') { const secs = tick(); car.practice.push({ id: q.id, secs: Math.round(secs), rating: rating || null, at: Date.now() }); car.practice = car.practice.slice(-200); C.saveCareer(); recent.add(q.id); start(); }
   });
@@ -600,7 +607,7 @@ function negotiatePane(box) {
             <option value="">${offers.length ? T('Without a specific offer', 'من غير عرض معيّن') : T('No offers yet', 'مفيش عروض لسه')}</option>
             ${offers.map(j => html`<option value="${j.id}" ${String(j.id) === st.job ? raw('selected') : ''}>${j.title} — ${j.company}</option>`)}</select></div>
           <div class="field"><label for="ngTarget">${T('Your target', 'الرقم اللي بتستهدفه')}</label><input id="ngTarget" class="input" data-x="target" value="${car.target || ''}" placeholder="${T('e.g. 95,000 EGP', 'مثلًا ٩٥٬٠٠٠ جنيه')}"></div>
-          <div class="field"><span class="label">${T('Language', 'اللغة')}</span><div class="seg" role="radiogroup" data-x="lang"><button type="button" role="radio" data-v="en" aria-checked="${st.lang === 'en'}">English</button><button type="button" role="radio" data-v="ar" aria-checked="${st.lang === 'ar'}">عربي</button></div></div>
+          <div class="field"><span class="label">${T('Language', 'اللغة')}</span><div class="seg" role="radiogroup" data-x="lang"><button type="button" role="radio" data-v="en" aria-checked="${st.lang === 'en'}" lang="en">English</button><button type="button" role="radio" data-v="ar" aria-checked="${st.lang === 'ar'}" lang="ar">العربية</button></div></div>
         </div>
         ${job ? html`<p class="small muted ng-sum">${o.base ? html`${T('Offered', 'المعروض')}: <b class="num">${Number(o.base).toLocaleString(isAr() ? 'ar-EG' : 'en-US')} ${o.cur || ''}</b>` : T('Add the offered salary in the job’s offer details to fill the scripts.', 'حط المرتب المعروض في تفاصيل العرض جوه الوظيفة علشان يتملى في السكريبتات.')}${o.decide ? html` · ${T('Decide by', 'آخر ميعاد للرد')} ${fmtDate(o.decide)}` : ''}</p>` : ''}
         <ul class="ng-rules small"><li>${T('Let them name the first number when you can.', 'لو تقدر، خليهم هما اللي يقولوا الرقم الأول.')}</li><li>${T('Give a range whose bottom is your real target.', 'لو قلت رينج، خلّي أقله هو هدفك الحقيقي.')}</li><li>${T('Negotiate the package, not only the base.', 'اتفاوض على الباكدج كلها مش المرتب بس.')}</li></ul>
