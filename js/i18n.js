@@ -5,7 +5,8 @@ import { kit, setKit } from './store.js';
 export function lang() {
   const v = kit('uiLang', null);
   if (v === 'ar' || v === 'en') return v;
-  return 'ar';                       // زائر جديد: عربي
+  // زائر جديد: لغة المتصفح (عربي لو المتصفح عربي، غير كده إنجليزي)
+  return /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
 }
 export const isAr = () => lang() === 'ar';
 export function T(en, ar) { return isAr() ? (ar ?? en) : en; }

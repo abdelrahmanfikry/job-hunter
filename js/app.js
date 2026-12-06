@@ -1,7 +1,7 @@
 // app.js — الهيكل والتنقّل. كل شاشة ملف في views/ وبيصدّر mount(el, ctx) وممكن يرجّع دالة تنضيف.
 import * as store from './store.js';
-import { T, applyDir, isAr } from './i18n.js';
-import { html, render, icon, $, $$, toast } from './ui.js';
+import { T, applyDir, isAr, setLang } from './i18n.js';
+import { html, render, icon, $, $$, toast, topLayer } from './ui.js';
 
 const ROUTES = [
   { id: 'home', path: 'home', group: 'work', icon: 'home', label: () => T('Today', 'النهارده'), view: () => import('./views/home.js') },
@@ -14,6 +14,7 @@ const ROUTES = [
   { id: 'companies', path: 'companies', group: 'track', icon: 'building', label: () => T('Companies & people', 'الشركات والناس'), short: () => T('Companies', 'الشركات'), view: () => import('./views/companies.js') },
   { id: 'offers', path: 'offers', group: 'track', icon: 'money', label: () => T('Offers', 'العروض'), view: () => import('./views/offers.js') },
   { id: 'insights', path: 'insights', group: 'track', icon: 'chart', label: () => T('Insights', 'التحليلات'), view: () => import('./views/insights.js') },
+  { id: 'review', path: 'review', group: 'track', icon: 'review', label: () => T('Weekly review', 'مراجعة الأسبوع'), short: () => T('Review', 'المراجعة'), view: () => import('./views/review.js') },
   { id: 'settings', path: 'settings', icon: 'settings', label: () => T('Settings', 'الإعدادات'), view: () => import('./views/settings.js'), bottom: true },
 ];
 const GROUPS = [
@@ -56,6 +57,8 @@ function shell() {
         <h1 class="top-title" id="pageTitle"></h1>
         <div class="top-actions">
           <button type="button" class="icon-btn only-mobile" data-act="palette" aria-label="${T('Search', 'بحث')}">${icon('search')}</button>
+          <button type="button" class="lang-btn" data-act="lang" lang="${isAr() ? 'en' : 'ar'}" aria-label="${T('التبديل للعربي', 'Switch to English')}" title="${T('العربية', 'English')}">${isAr() ? 'EN' : 'ع'}</button>
+          <button type="button" class="icon-btn" data-act="theme" aria-label="${T('Light or dark', 'فاتح أو غامق')}" title="${T('Light or dark', 'فاتح أو غامق')}">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
           <button type="button" class="btn btn-primary" data-act="add">${icon('plus', 16)}<span>${T('Add job', 'ضيف وظيفة')}</span></button>
         </div>
       </header>
@@ -68,21 +71,46 @@ function shell() {
         return html`<a href="#/${r.path}" data-route="${r.id}">${icon(r.icon)}<span>${r.short ? r.short() : r.label()}</span></a>`;
       })}
     </nav>`);
-  root.addEventListener('click', e => {
-    const b = e.target.closest('[data-act]'); if (!b) return;
-    const a = b.dataset.act;
-    if (a === 'palette') app.palette();
-    if (a === 'add') app.addJob();
-    if (a === 'more') moreMenu();
-  });
 }
+function onShellClick(e) {
+  const b = e.target.closest('[data-act]'); if (!b || !b.closest('.side, .top, .tabbar')) return;
+  const a = b.dataset.act;
+  if (a === 'palette') app.palette();
+  if (a === 'add') app.addJob();
+  if (a === 'more') moreMenu();
+  if (a === 'lang') switchLang();
+  if (a === 'theme') {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    store.setPref('v2theme', dark ? 'light' : 'dark');
+    render(b, icon(dark ? 'moon' : 'sun'));
+  }
+}
+// تغيير اللغة فورًا: نعيد رسم الهيكل والشاشة الحالية في نفس المكان (من غير reload)
+function switchLang() {
+  while (topLayer()) topLayer().close();
+  const y = scrollY;
+  setLang(isAr() ? 'en' : 'ar');
+  shell(); badges(); inboxBadge();
+  mounted = null; mountRoute(true).then(() => scrollTo(0, y));
+  store.emit && store.emit('lang', isAr() ? 'ar' : 'en');
+  toast(T('Switched to English', 'اتحوّلت للعربي'));
+}
+let inboxBadge = () => {};
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
 function moreMenu() {
   import('./ui.js').then(({ modal }) => {
     const m = modal({ title: T('More', 'المزيد'), body: html`<nav class="more-list">
-      ${ROUTES.filter(r => !TABBAR.includes(r.id)).map(r => html`<a href="#/${r.path}">${icon(r.icon)}<span>${r.label()}</span></a>`)}</nav>` });
-    m.el.addEventListener('click', e => { if (e.target.closest('a')) m.close(); });
+      ${ROUTES.filter(r => !TABBAR.includes(r.id)).map(r => html`<a href="#/${r.path}">${icon(r.icon)}<span>${r.label()}</span></a>`)}
+      <button type="button" data-more="theme">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}<span>${document.documentElement.dataset.theme === 'dark' ? T('Light mode', 'الوضع الفاتح') : T('Dark mode', 'الوضع الغامق')}</span></button>
+      <button type="button" data-more="lang">${icon('globe')}<span>${isAr() ? 'English' : 'العربية'}</span></button></nav>` });
+    m.el.addEventListener('click', e => {
+      if (e.target.closest('a')) m.close();
+      const x = e.target.closest('[data-more]'); if (!x) return;
+      m.close();
+      if (x.dataset.more === 'lang') switchLang();
+      else store.setPref('v2theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
   });
 }
 
@@ -131,12 +159,15 @@ async function boot() {
   import('./views/inbox.js').then(m => {
     m.startReminders();
     const put = () => { const b = $('[data-badge="inbox"]'); if (b) { const n = m.unreadCount(); b.textContent = n || ''; b.hidden = !n; } };
+    inboxBadge = put;
     store.on('reminders', put); store.on('change', put); setTimeout(put, 0);
   }).catch(() => {});
   shell(); badges();
+  $('#app').addEventListener('click', onShellClick);
   store.on('change', badges);
   store.on('error', e => { if (e === 'storage-full') toast(T('Storage is full — export a backup from Settings', 'المساحة خلصت — نزّل نسخة احتياطية من الإعدادات'), { kind: 'err' }); });
   addEventListener('hashchange', () => mountRoute());
+  addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', scrollY > 4), { passive: true });
   addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); app.palette(); }
   });

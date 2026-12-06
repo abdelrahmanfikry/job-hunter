@@ -194,13 +194,13 @@ export function followUpsDue() {
 export function snooze(id, days = 3) { const s = read(NS + 'snooze', {}); s[id] = Date.now() + days * 864e5; write(NS + 'snooze', s); emit('change', { kind: 'snooze' }); }
 
 // ---------- نسخة احتياطية ----------
-export function exportAll() { return JSON.stringify({ app: 'job-hunter', v: 2, at: new Date().toISOString(), data, prefs: prefs(), events: events(), learn: read(NS + 'learn', null), cv: read(NS + 'cv', null), career: read(NS + 'career', null), find: read(NS + 'find', null) }, null, 2); }
+export function exportAll() { return JSON.stringify({ app: 'job-hunter', v: 2, at: new Date().toISOString(), data, prefs: prefs(), events: events(), learn: read(NS + 'learn', null), cv: read(NS + 'cv', null), review: read(NS + 'review', null), voice: read(NS + 'voice', null), career: read(NS + 'career', null), find: read(NS + 'find', null), roadmaps: read(NS + 'roadmaps', null) }, null, 2); }
 export function importAll(text) {
   const o = JSON.parse(text);
   const d = o.data || o; if (!Array.isArray(d.jobs)) throw new Error('bad-file');
   data = { jobs: d.jobs.map(normalizeJob), internships: d.internships || [], companies: d.companies || [], tasks: d.tasks || [] };
   isDemo = false; if (o.prefs) writePrefs(o.prefs); if (Array.isArray(o.events)) write(KEY_EVENTS, o.events);
   if (o.learn && typeof o.learn === 'object') write(NS + 'learn', o.learn);
-  ['cv', 'career', 'find'].forEach(k => { if (o[k] && typeof o[k] === 'object') write(NS + k, o[k]); });   // السيرة وعدّة الشغل والبحث المحفوظ   // خطة المذاكرة (لو موجودة في النسخة)
+  ['cv', 'career', 'find', 'roadmaps', 'review', 'voice'].forEach(k => { if (o[k] && typeof o[k] === 'object') write(NS + k, o[k]); });   // السيرة وعدّة الشغل والبحث المحفوظ   // خطة المذاكرة (لو موجودة في النسخة)
   save(true); emit('change', { all: true });
 }
