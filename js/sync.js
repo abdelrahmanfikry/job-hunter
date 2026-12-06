@@ -10,7 +10,7 @@ import { superAdminEmail } from './admin-config.js';
 
 export const SDK_VERSION = '13.4.0';
 const BASE = `https://www.gstatic.com/firebasejs/${SDK_VERSION}/`;
-export const KEYS = ['job-hunter:data', 'job-hunter:profile', 'job-hunter:growth', 'job-hunter:prefs', 'job-hunter:calendarEvents', 'job-hunter:learn', 'job-hunter:cv', 'job-hunter:career',
+export const KEYS = ['job-hunter:data', 'job-hunter:profile', 'job-hunter:growth', 'job-hunter:prefs', 'job-hunter:calendarEvents', 'job-hunter:learn', 'job-hunter:courses', 'job-hunter:cv', 'job-hunter:career',
   'job-hunter:find', 'job-hunter:roadmaps', 'job-hunter:review', 'job-hunter:voice', 'kit:job-hunter', 'job-hunter:snooze'];
 export const CHUNK = 900 * 1024;            // Firestore: أقصى مستند 1MB → بنقسّم أي قيمة أكبر من 900KB
 const META = 'jh-sync:meta';                // حالة المزامنة على الجهاز ده (مابتترفعش)

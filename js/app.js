@@ -167,6 +167,7 @@ async function boot() {
   store.on('pref:v2theme', theme);
   await store.load();
   await import('./parity/boot.js').then(m => m.boot()).catch(e => console.error(e));
+  import('./learn/course.js').then(m => m.boot()).catch(e => console.error(e));   // خطة الكورس: المهمة ↔ دروس اليوم
   import('./views/offers.js').then(m => m.migrateInternships()).catch(() => {});   // التدريبات القديمة بقت وظايف نوعها internship
   import('./views/inbox.js').then(m => {
     m.startReminders();
