@@ -1,21 +1,70 @@
 rules_version = '2';
-// Job Hunter: each user reads and writes only their own data under users/{uid}. Everything else is denied.
+// Job Hunter — قواعد الأمان.
+// • كل مستخدم بيقرا ويكتب بياناته هو بس تحت users/{uid}.
+// • المدير الأساسي (الإيميل اللي تحت في isSuperAdmin، ومتأكَّد) + أي حد المدير خلّى role بتاعه 'admin' — بيقروا كل المستخدمين
+//   وبياناتهم، ويغيّروا الصلاحية ونوع الحساب ويوقفوا أو يشغّلوا الحسابات ويمسحوا بياناتهم.
+// • المستخدم مايقدرش يدّي نفسه صلاحية مدير ولا يشغّل حسابه لو اتوقف، ونوع الحساب بيختاره مرة واحدة بس.
+// • logs: سجل النظام — كل واحد يكتب أحداثه هو بس (دخول/تسجيل/خروج)، والمديرين بس اللي يقروه. محدش يعدّله.
+// • أي حاجة تانية ممنوعة.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn(uid) { return request.auth != null && request.auth.uid == uid; }
+    function authed() { return request.auth != null; }
+    function signedIn(uid) { return authed() && request.auth.uid == uid; }
+    function isSuperAdmin() {
+      return authed() && request.auth.token.email == 'abdelrahmanfikry1@gmail.com' && request.auth.token.email_verified == true;
+    }
+    function myPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function isAdmin() {
+      return isSuperAdmin() || (authed() && exists(myPath())
+        && get(myPath()).data.get('role', 'user') == 'admin'
+        && get(myPath()).data.get('disabled', false) != true);
+    }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    // المستخدم نفسه شغّال (مش متوقف من المدير)
+    function active(uid) { return !exists(userPath(uid)) || get(userPath(uid)).data.get('disabled', false) != true; }
+    function self(uid) { return signedIn(uid) && (active(uid) || isSuperAdmin()); }
+
+    function str(d, f, n) { return !(f in d) || (d[f] is string && d[f].size() <= n); }
+    function profileShape(d) {
+      return d.keys().hasOnly(['name', 'email', 'createdAt', 'lastSeen', 'lang', 'accountType', 'companyName', 'role', 'disabled', 'stats', 'notes', 'deletedAt'])
+        && str(d, 'name', 200) && str(d, 'email', 320) && str(d, 'lang', 8) && str(d, 'companyName', 120) && str(d, 'notes', 2000)
+        && (!('accountType' in d) || d.accountType in ['personal', 'company'])
+        && (!('role' in d) || d.role in ['user', 'admin'])
+        && (!('disabled' in d) || d.disabled is bool)
+        && (!('stats' in d) || (d.stats is map && d.stats.size() <= 20));
+    }
+    // ملف المالك نفسه (المدير العادي مايلمسوش)
+    function ownerDoc() { return resource.data.get('email', '') == 'abdelrahmanfikry1@gmail.com'; }
+    // حقل ماتغيّرش في التعديل
+    function same(f) { return request.resource.data.get(f, null) == resource.data.get(f, null); }
 
     match /users/{uid} {
-      allow read, delete: if signedIn(uid);
-      allow create, update: if signedIn(uid)
-        && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt', 'lastSeen', 'lang'])
-        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 200))
-        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 320));
+      allow get: if signedIn(uid) || isAdmin();
+      allow list: if isAdmin();
+      // إنشاء الملف: صاحبه (من غير صلاحية مدير ومن غير إيقاف) أو مدير بيضيف مستخدم جديد
+      allow create: if profileShape(request.resource.data) && (
+        (signedIn(uid) && request.resource.data.get('role', 'user') == 'user' && request.resource.data.get('disabled', false) == false
+          && request.resource.data.get('email', request.auth.token.email) == request.auth.token.email
+          && !('notes' in request.resource.data) && !('deletedAt' in request.resource.data))
+        || isSuperAdmin()
+        || (isAdmin() && request.resource.data.get('role', 'user') == 'user'));
+      // تعديل صاحبه: مايلمسش الصلاحية/الإيقاف/ملاحظات المدير، ونوع الحساب بيتحدد مرة واحدة.
+      // المدير الأساسي يعدّل أي حد، والمدير العادي يعدّل المستخدمين العاديين بس (من غير ما يغيّر صلاحيات)
+      allow update: if profileShape(request.resource.data) && (
+        (self(uid) && same('role') && same('disabled') && same('notes') && same('deletedAt')
+          && (!('email' in resource.data) || same('email') || request.resource.data.email == request.auth.token.email)
+          && (!('accountType' in resource.data) || same('accountType')))
+        || isSuperAdmin()
+        || (isAdmin() && uid != request.auth.uid && same('role') && resource.data.get('role', 'user') != 'admin' && !ownerDoc()));
+      // المدير العادي مايقدرش يمسح أو يوقف مدير تاني ولا يغيّر صلاحيات — ده للمدير الأساسي بس
+      allow delete: if self(uid) || isSuperAdmin() || (isAdmin() && resource.data.get('role', 'user') != 'admin' && !ownerDoc());
 
       // نسخة من كل مفتاح تخزين (وظايف، إعدادات، مذاكرة…) — القيمة نص JSON، والكبير بيتقسّم أجزاء
       match /blobs/{key} {
-        allow read, delete: if signedIn(uid);
-        allow create, update: if signedIn(uid)
+        allow read: if signedIn(uid) || isAdmin();
+        allow delete: if self(uid) || isAdmin();
+        allow create, update: if (self(uid) || isAdmin())
           && key.size() <= 120
           && request.resource.data.keys().hasOnly(['v', 'at', 'client', 'rev', 'parts', 'part', 'size', 'deleted'])
           && request.resource.data.v is string
@@ -27,11 +76,27 @@ service cloud.firestore {
 
       // الأجهزة اللي دخلت على الحساب (اسم المتصفح وآخر ظهور)
       match /devices/{device} {
-        allow read, delete: if signedIn(uid);
-        allow create, update: if signedIn(uid)
+        allow read: if signedIn(uid) || isAdmin();
+        allow delete: if self(uid) || isAdmin();
+        allow create, update: if self(uid)
           && request.resource.data.keys().hasOnly(['name', 'lastSeen'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 120;
       }
+    }
+
+    // سجل النظام
+    match /logs/{id} {
+      allow read: if isAdmin();
+      allow create: if authed()
+        && request.resource.data.keys().hasOnly(['type', 'uid', 'email', 'at', 'device', 'target', 'targetEmail', 'detail'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.type is string
+        && (request.resource.data.type in ['signup', 'login', 'logout'] || (isAdmin() && request.resource.data.type.matches('admin[.][a-z-]{1,30}')))
+        && str(request.resource.data, 'email', 320) && str(request.resource.data, 'device', 120)
+        && str(request.resource.data, 'target', 128) && str(request.resource.data, 'targetEmail', 320) && str(request.resource.data, 'detail', 500);
+      allow update: if false;
+      allow delete: if isSuperAdmin();
     }
 
     match /{document=**} { allow read, write: if false; }
