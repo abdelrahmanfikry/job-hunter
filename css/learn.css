@@ -162,3 +162,93 @@
   .ln-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ln-clock { font-size: 2rem; }
 }
+
+/* ---------- خرايط المسارات (من موقع Career Roadmaps) ---------- */
+.rm-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; margin-bottom: 16px; }
+.rm-head h2 { font-size: 1.25rem; margin-bottom: 4px; letter-spacing: -.01em; }
+.rm-head p { max-width: 60ch; }
+.rm-search { position: relative; display: flex; align-items: center; flex: 0 1 320px; min-width: 0; }
+.rm-search .i { position: absolute; inset-inline-start: 12px; color: var(--faint); pointer-events: none; }
+.rm-search .input { padding-inline-start: 36px; }
+.rm-pinline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: -4px 0 14px; color: var(--muted); }
+.rm-pinline .i { color: var(--accent); }
+.rm-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.rm-card { min-width: 0; }
+.rm-card-link { display: flex; flex-direction: column; gap: 12px; padding: 16px; color: inherit; height: 100%; border-radius: var(--r-3); }
+.rm-card-link:hover { background: color-mix(in srgb, var(--sunken) 50%, transparent); }
+.rm-card-top { display: flex; align-items: flex-start; gap: 12px; }
+.rm-card-t { flex: 1; min-width: 0; }
+.rm-card-t h3 { font-size: 1rem; margin-bottom: 2px; }
+.rm-pct { position: relative; display: inline-grid; place-items: center; flex: none; }
+.rm-pct b { position: absolute; font-size: .72rem; font-weight: 600; }
+.rm-pct-lg b { font-size: .95rem; }
+.rm-card-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.rm-mine, .rm-planned { display: inline-flex; align-items: center; gap: 3px; color: var(--text); font-weight: 500; }
+.rm-mine .i { color: var(--accent); }
+.rm-hits { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rm-hit { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--r-2); color: var(--text); }
+.rm-hit:hover, .rm-hit:focus-visible { background: var(--sunken); }
+.rm-hit .i { margin-top: 3px; color: var(--muted); }
+.rm-hit > span { display: flex; flex-direction: column; min-width: 0; }
+.rm-none { padding: 18px 0; }
+
+.rm-back { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); margin-bottom: 12px; }
+.rm-back:hover { color: var(--text); }
+.rm-dhead { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+.rm-dicon { width: 44px; height: 44px; }
+.rm-dtitle { flex: 1; min-width: 0; }
+.rm-dtitle h2 { font-size: 1.35rem; letter-spacing: -.02em; margin-bottom: 4px; }
+.rm-dtitle p { max-width: 65ch; }
+.rm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.rm-actions [aria-pressed="true"] .i { color: var(--accent); }
+.rm-links { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; color: var(--muted); }
+.rm-links .select { min-height: 34px; padding-block: 4px; width: auto; }
+.rm-note { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+
+.rm-steps { list-style: none; margin: 8px 0 0; padding: 0; position: relative; }
+.rm-step { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding-bottom: 16px; }
+.rm-step::before { content: ''; position: absolute; inset-inline-start: 16px; top: 34px; bottom: 0; width: 2px; background: var(--line); }
+.rm-step:last-child::before { display: none; }
+.rm-step.is-done::before { background: color-mix(in srgb, var(--primary) 45%, var(--line)); }
+.rm-node { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9rem;
+  background: var(--surface); border: 2px solid var(--line-2); color: var(--muted); position: relative; z-index: 1; }
+.rm-step.is-done .rm-node { background: var(--primary); border-color: var(--primary); color: #fff; }
+:root[data-theme="dark"] .rm-step.is-done .rm-node { color: #0d1022; }
+.rm-step-body { padding: 14px 16px; min-width: 0; }
+.rm-step.flash .rm-step-body { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent); }
+.rm-step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
+.rm-step-head h3 { font-size: 1rem; }
+.rm-items { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rm-item { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 7px 8px; border-radius: var(--r-1); cursor: pointer; line-height: 1.45; }
+.rm-item:hover { background: var(--sunken); }
+.rm-item input { position: absolute; opacity: 0; width: 18px; height: 18px; margin: 0; inset-inline-start: 8px; top: 8px; }
+.rm-box { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 5px; border: 1.5px solid var(--line-2); display: grid; place-items: center; color: transparent; background: var(--surface); }
+.rm-item input:checked + .rm-box { background: var(--primary); border-color: var(--primary); color: #fff; }
+:root[data-theme="dark"] .rm-item input:checked + .rm-box { color: #0d1022; }
+.rm-item input:focus-visible + .rm-box { outline: 2px solid var(--primary); outline-offset: 2px; }
+.rm-item.on > span:last-child { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--faint); }
+.rm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.rm-tool:hover { background: var(--primary-soft); color: var(--primary); }
+.rm-step-a { margin-top: 10px; }
+.rm-foot { padding-inline-start: 48px; }
+
+@media (max-width: 900px) {
+  .rm-search { flex-basis: 100%; }
+  .rm-links { margin-inline-start: 0; }
+  .rm-dhead { flex-wrap: wrap; }
+  .rm-step { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+  .rm-node { width: 28px; height: 28px; font-size: .8rem; }
+  .rm-step::before { inset-inline-start: 13px; top: 28px; }
+  .rm-foot { padding-inline-start: 38px; }
+}
+
+/* طباعة: المسار لوحده */
+@media print {
+  body.rm-printing .ln-tabs, body.rm-printing .rm-actions, body.rm-printing .rm-back, body.rm-printing .rm-step-a, body.rm-printing .rm-foot, body.rm-printing .rm-note { display: none !important; }
+  body.rm-printing .rm-step-body { border: 1px solid #ccc; break-inside: avoid; }
+  body.rm-printing .rm-tool { border: 1px solid #ccc; }
+}
+.sc-rm a { display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+.sc-rm .i { color: var(--accent); }
+/* أرقام زي «٣/١٢» و«٤٠٪» تتقري صح جوه النص العربي */
+.rm .num, .rm-pct b, .sc-rm .num { direction: ltr; unicode-bidi: isolate; }
