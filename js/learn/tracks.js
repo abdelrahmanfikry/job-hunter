@@ -159,6 +159,50 @@ export const TRACKS = [
       ]),
     ] },
 
+  { id: 'ai-engineer', t: ['AI / machine learning engineer', 'مهندس ذكاء اصطناعي / تعلّم آلي'], icon: 'spark', level: ['Intermediate', 'متوسط'],
+    skills: ['Python', 'Machine learning', 'Deep learning', 'NumPy', 'Pandas', 'PyTorch', 'TensorFlow', 'Statistics'],
+    modules: [
+      M('ai-math', 'Math for ML', 'رياضيات التعلّم الآلي', [
+        L('ai-1', 'Vectors & matrices (linear algebra)', 'المتجهات والمصفوفات (الجبر الخطي)', 60, ['Statistics'], 'https://www.khanacademy.org/math/linear-algebra'),
+        L('ai-2', 'Derivatives & gradients', 'المشتقات والـ gradients', 60, ['Statistics'], 'https://www.khanacademy.org/math/multivariable-calculus'),
+        L('ai-3', 'Probability & statistics essentials', 'أساسيات الاحتمالات والإحصاء', 60, ['Statistics'], 'https://www.khanacademy.org/math/statistics-probability'),
+      ]),
+      M('ai-data', 'Python for data', 'Python للبيانات', [
+        L('ai-4', 'NumPy arrays', 'NumPy arrays', 45, ['Python', 'NumPy'], 'https://numpy.org/doc/stable/user/absolute_beginners.html'),
+        L('ai-5', 'Pandas: cleaning & preparing data', 'Pandas: تنضيف البيانات وتجهيزها', 60, ['Python', 'Pandas'], 'https://pandas.pydata.org/docs/getting_started/intro_tutorials/'),
+      ]),
+      M('ai-ml', 'Machine learning', 'التعلّم الآلي', [
+        L('ai-6', 'ML crash course: supervised learning', 'كورس سريع: التعلّم الموجَّه', 90, ['Machine learning'], 'https://developers.google.com/machine-learning/crash-course'),
+        L('ai-7', 'scikit-learn: train & evaluate a model', 'scikit-learn: درّب نموذج وقيّمه', 60, ['Machine learning', 'Python'], 'https://scikit-learn.org/stable/getting_started.html'),
+        L('ai-8', 'Feature engineering & validation', 'هندسة الخصائص والتحقق من النموذج', 60, ['Machine learning'], 'https://www.kaggle.com/learn/feature-engineering'),
+      ]),
+      M('ai-dl', 'Deep learning', 'التعلّم العميق', [
+        L('ai-9', 'Neural networks with PyTorch', 'شبكات عصبية بـ PyTorch', 90, ['Deep learning', 'PyTorch'], 'https://pytorch.org/tutorials/beginner/basics/intro.html'),
+        L('ai-10', 'Keras / TensorFlow basics', 'أساسيات Keras و TensorFlow', 60, ['Deep learning', 'TensorFlow'], 'https://www.tensorflow.org/tutorials'),
+        L('ai-11', 'Practical deep learning (vision & NLP)', 'تعلّم عميق عملي (صور ولغة)', 90, ['Deep learning'], 'https://course.fast.ai/'),
+      ]),
+    ] },
+
+  { id: 'graphic-design', t: ['Graphic & UI design', 'التصميم الجرافيكي و UI'], icon: 'star', level: ['Beginner', 'مبتدئ'],
+    skills: ['Typography', 'Color', 'Layout', 'Photoshop', 'Illustrator', 'Figma', 'Branding', 'UX'],
+    modules: [
+      M('gd-basics', 'Design fundamentals', 'أساسيات التصميم', [
+        L('gd-1', 'Typography basics', 'أساسيات الخطوط', 40, ['Typography'], 'https://fonts.google.com/knowledge'),
+        L('gd-2', 'Color theory', 'نظرية الألوان', 40, ['Color'], 'https://color.adobe.com/create/color-wheel'),
+        L('gd-3', 'Layout, grids & hierarchy', 'التنسيق والـ grids والتسلسل البصري', 45, ['Layout'], 'https://www.canva.com/designschool/'),
+      ]),
+      M('gd-tools', 'Tools', 'الأدوات', [
+        L('gd-4', 'Photoshop essentials', 'أساسيات Photoshop', 60, ['Photoshop'], 'https://helpx.adobe.com/photoshop/tutorials.html'),
+        L('gd-5', 'Illustrator & vector shapes', 'Illustrator ورسوم الفيكتور', 60, ['Illustrator'], 'https://helpx.adobe.com/illustrator/tutorials.html'),
+        L('gd-6', 'Figma for UI design', 'Figma لتصميم الواجهات', 60, ['Figma'], 'https://help.figma.com/hc/en-us/categories/360002051613'),
+      ]),
+      M('gd-brand', 'Branding & UX', 'البراند و UX', [
+        L('gd-7', 'Logo & brand identity', 'اللوجو والهوية البصرية', 60, ['Branding'], 'https://www.canva.com/learn/logo-design/'),
+        L('gd-8', 'UX research & usability basics', 'أساسيات أبحاث المستخدم وسهولة الاستخدام', 45, ['UX'], 'https://www.nngroup.com/articles/'),
+        L('gd-9', 'Build a portfolio case study', 'اعمل case study لمعرض أعمالك', 60, ['UX', 'Branding'], 'https://www.behance.net/'),
+      ]),
+    ] },
+
   { id: 'english', t: ['English for interviews', 'إنجليزي للمقابلات'], icon: 'globe', level: ['All levels', 'كل المستويات'],
     skills: ['English', 'Communication'],
     modules: [
