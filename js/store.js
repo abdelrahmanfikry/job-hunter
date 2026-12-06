@@ -75,6 +75,18 @@ export async function load() {
 }
 
 export function demo() { return isDemo; }
+// المزامنة كتبت بيانات جديدة في localStorage: نقراها تاني من غير ما نحفظ فوقها
+export async function reload() {
+  clearTimeout(saveT);
+  const d = read(KEY_DATA, null);
+  if (d && Array.isArray(d.jobs)) {
+    data = { jobs: d.jobs, internships: d.internships || [], companies: d.companies || [], tasks: d.tasks || [] };
+    isDemo = false;
+    data.jobs.forEach(normalizeJob);
+    data.companies.forEach(c => { c.contacts = Array.isArray(c.contacts) ? c.contacts : []; });
+  } else if (!isDemo) { await load(); }
+  emit('change', { all: true, remote: true });
+}
 export function persisting() { return read(KEY_KIT, {}).persist !== false; }
 
 let saveT = 0;
@@ -109,7 +121,7 @@ export const db = {
 export function job(id) { return data.jobs.find(j => String(j.id) === String(id)); }
 export function nextId(arr) { return arr.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1; }
 
-function touched(kind, item) { if (isDemo) adoptDemo(true); save(); emit('change', { kind, item }); }
+function touched(kind, item) { if (item && typeof item === 'object') item.updatedAt = Date.now(); if (isDemo) adoptDemo(true); save(); emit('change', { kind, item }); }   // updatedAt: المزامنة بتختار الأحدث لما نفس الوظيفة تتعدّل على جهازين
 
 export function addJob(fields) {
   const j = normalizeJob({ id: nextId(data.jobs), status: 'saved', priority: 'medium', type: 'full-time', datePosted: today(), ...fields });

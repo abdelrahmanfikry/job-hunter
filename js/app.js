@@ -57,6 +57,7 @@ function shell() {
         <h1 class="top-title" id="pageTitle"></h1>
         <div class="top-actions">
           <button type="button" class="icon-btn only-mobile" data-act="palette" aria-label="${T('Search', 'بحث')}">${icon('search')}</button>
+          <span class="acc-slot" data-account></span>
           <button type="button" class="lang-btn" data-act="lang" lang="${isAr() ? 'en' : 'ar'}" aria-label="${T('التبديل للعربي', 'Switch to English')}" title="${T('العربية', 'English')}">${isAr() ? 'EN' : 'ع'}</button>
           <button type="button" class="icon-btn" data-act="theme" aria-label="${T('Light or dark', 'فاتح أو غامق')}" title="${T('Light or dark', 'فاتح أو غامق')}">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
           <button type="button" class="btn btn-primary" data-act="add">${icon('plus', 16)}<span>${T('Add job', 'ضيف وظيفة')}</span></button>
@@ -90,12 +91,14 @@ function switchLang() {
   while (topLayer()) topLayer().close();
   const y = scrollY;
   setLang(isAr() ? 'en' : 'ar');
-  shell(); badges(); inboxBadge();
+  shell(); badges(); inboxBadge(); accountSlot();
   mounted = null; mountRoute(true).then(() => scrollTo(0, y));
   store.emit && store.emit('lang', isAr() ? 'ar' : 'en');
   toast(T('Switched to English', 'اتحوّلت للعربي'));
 }
 let inboxBadge = () => {};
+// الحساب والمزامنة (زرار الدخول / حالة المزامنة في الهيدر)
+function accountSlot() { import('./views/account.js').then(m => m.mountTopbar($('[data-account]'))).catch(e => console.error(e)); }
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
 function moreMenu() {
@@ -162,7 +165,8 @@ async function boot() {
     inboxBadge = put;
     store.on('reminders', put); store.on('change', put); setTimeout(put, 0);
   }).catch(() => {});
-  shell(); badges();
+  import('./sync.js').then(m => m.start()).catch(e => console.error(e));   // بيبدأ يراقب التغييرات، وبيدخل Firebase بس لو متجهّز
+  shell(); badges(); accountSlot();
   $('#app').addEventListener('click', onShellClick);
   store.on('change', badges);
   store.on('error', e => { if (e === 'storage-full') toast(T('Storage is full — export a backup from Settings', 'المساحة خلصت — نزّل نسخة احتياطية من الإعدادات'), { kind: 'err' }); });
