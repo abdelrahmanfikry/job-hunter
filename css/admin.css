@@ -1,0 +1,163 @@
+/* admin.css — لوحة المدير: نظرة عامة، المستخدمين، السجل */
+.adm { display: flex; flex-direction: column; gap: 16px; }
+.adm-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.adm-gate { max-width: 460px; margin: 40px auto; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.adm-gate .i { color: var(--muted); }
+
+.adm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.adm-me { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.adm-me .muted { overflow-wrap: anywhere; }
+.adm-badge { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .8rem; font-weight: 600; }
+:root[data-theme="dark"] .adm-badge { background: var(--primary-soft); color: var(--primary-2); }
+.adm-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-acts .btn { gap: 6px; }
+
+.adm-tabs { display: flex; gap: 4px; padding: 4px; background: var(--sunken); border-radius: var(--r-2, 10px); width: fit-content; max-width: 100%; overflow-x: auto; }
+.adm-tabs button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.adm-tabs button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(28, 37, 65, .1); }
+.adm-tabs em { font-style: normal; font-size: .74rem; background: var(--line); color: var(--text); border-radius: 999px; padding: 1px 7px; }
+.adm-tabs button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* نظرة عامة */
+.adm-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
+.adm-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: start; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+.adm-card:hover { border-color: var(--line-2); background: var(--sunken); }
+.adm-card .i { color: var(--muted); grid-row: 1; }
+.adm-n { grid-column: 1 / -1; font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin-top: 6px; }
+.adm-l { grid-column: 2; grid-row: 1; font-size: .82rem; color: var(--muted); }
+.adm-card[data-card="disabled"][data-n="0"] .adm-n { color: var(--faint); }
+.adm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.adm-box { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.adm-h { font-size: 1rem; margin: 0; }
+.adm-totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px 16px; margin: 0; }
+.adm-totals div { display: flex; flex-direction: column-reverse; gap: 2px; }
+.adm-totals dt { font-size: .8rem; color: var(--muted); }
+.adm-totals dd { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.adm-spark { width: 100%; height: auto; display: block; direction: ltr; }
+.adm-spark rect { fill: var(--primary); }
+.adm-spark text { fill: var(--muted); font-size: 13px; font-family: var(--font); }
+.adm-spark .adm-axis { stroke: var(--line-2); stroke-width: 1; }
+.adm-mini { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.adm-mini button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.adm-mini button:hover { background: var(--sunken); }
+
+.adm-av { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-2); font-size: .74rem; font-weight: 700; flex: none; }
+.adm-av.lg { width: 48px; height: 48px; font-size: .95rem; }
+.adm-who { display: flex; flex-direction: column; min-width: 0; }
+.adm-who strong, .adm-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-who small { color: var(--muted); font-size: .78rem; }
+
+/* شريط الفلاتر */
+.adm-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.adm-search { position: relative; flex: 1 1 240px; display: block; }
+.adm-search .i { position: absolute; inset-inline-start: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.adm-search .input { padding-inline-start: 36px; width: 100%; }
+.adm-sel .input { min-width: 0; }
+.adm-date { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; color: var(--muted); }
+.adm-count { margin: 0; }
+
+/* الجدول */
+.adm-table-wrap { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.adm-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.adm-table th { text-align: start; font-weight: 600; font-size: .78rem; color: var(--muted); padding: 10px 12px; background: var(--sunken); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.adm-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.adm-table tbody tr:last-child td { border-bottom: 0; }
+.adm-table tbody tr { cursor: pointer; }
+.adm-table tbody tr:hover { background: color-mix(in srgb, var(--sunken) 60%, transparent); }
+.adm-table tr.st-disabled .adm-who strong, .adm-table tr.st-deleted .adm-who strong { color: var(--muted); }
+.adm-table .n { text-align: end; }
+.adm-user { display: flex; align-items: center; gap: 10px; min-width: 200px; max-width: 320px; }
+.adm-go { text-align: end; width: 1%; }
+.adm-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: .74rem; font-weight: 600; background: var(--sunken); color: var(--muted); white-space: nowrap; }
+.adm-chip.r-owner, .adm-chip.r-admin { background: var(--primary-soft); color: var(--primary-2); }
+.adm-chip.t-company { background: var(--st-offer-bg); color: var(--st-offer); }
+.adm-chip.s-disabled, .adm-chip.s-deleted { background: var(--st-rejected-bg); color: var(--st-rejected); }
+.adm-chip.s-active { background: var(--st-offer-bg); color: var(--st-offer); }
+.adm-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.adm-err { padding: 12px 14px; border-radius: 10px; background: var(--st-rejected-bg); color: var(--text); }
+
+/* تفاصيل المستخدم */
+.adm-drawer .layer-panel { width: min(560px, 100%); }
+.adm-u { display: flex; flex-direction: column; gap: 14px; }
+.adm-u-head { display: flex; gap: 12px; align-items: flex-start; }
+.adm-u-head p { margin: 2px 0 0; overflow-wrap: anywhere; }
+.adm-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px !important; }
+.adm-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 0; }
+.adm-facts dt { font-size: .76rem; color: var(--muted); }
+.adm-facts dd { margin: 0; font-weight: 600; font-size: .9rem; }
+.adm-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.adm-stats div { display: flex; flex-direction: column; padding: 10px; border-radius: 10px; background: var(--sunken); }
+.adm-stats b { font-size: 1.2rem; }
+.adm-stats span { font-size: .76rem; color: var(--muted); }
+.adm-h3 { font-size: .95rem; margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.adm-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.adm-form [data-cname] { grid-column: 1 / -1; }
+.adm-row-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-row-acts .btn { gap: 6px; }
+.adm-note { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--primary-soft); color: var(--text); margin: 0; }
+.adm-jobs { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow-y: auto; }
+.adm-jobs li { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+.adm-j { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.adm-j strong, .adm-j small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-j small { color: var(--muted); font-size: .78rem; }
+.adm-jedit { display: flex; flex-direction: column; gap: 8px; }
+.adm-jrow { display: grid; grid-template-columns: 1.4fr 1fr 120px auto; gap: 6px; align-items: center; }
+.adm-jrow .input { min-width: 0; }
+.adm-danger { margin-top: 0; }
+.adm-check { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
+.adm-addm .layer-panel { width: min(480px, 100%); }
+
+/* السجل */
+.adm-log { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.adm-log li { display: grid; grid-template-columns: 130px auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: .86rem; }
+.adm-log li:last-child { border-bottom: 0; }
+.adm-log li.is-admin .adm-chip { background: var(--primary-soft); color: var(--primary-2); }
+.adm-log .lg-signup { background: var(--st-offer-bg); color: var(--st-offer); }
+.adm-log .lg-logout { background: var(--sunken); }
+.adm-lwho { min-width: 0; overflow-wrap: anywhere; }
+
+/* نوع الحساب في التسجيل */
+.au-type { border: 0; padding: 0; margin: 0; }
+.au-type legend { font-size: .84rem; font-weight: 600; margin-bottom: 6px; padding: 0; }
+.au-types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.au-types label { position: relative; cursor: pointer; }
+.au-types input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.au-types span { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); height: 100%; }
+.au-types small { color: var(--muted); font-size: .76rem; }
+.au-types input:checked + span { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }
+.au-types input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+.acc-type [data-company] { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.acc-admin { gap: 6px; justify-content: center; }
+
+@media (max-width: 900px) {
+  .adm-grid { grid-template-columns: minmax(0, 1fr); }
+  .adm-acts .btn span { display: none; }
+  .adm-acts .btn-primary span { display: inline; }
+  .adm-tabs { width: 100%; }
+  .adm-tabs button { flex: 1; justify-content: center; padding: 0 8px; gap: 5px; font-size: .88rem; }
+  .adm-tabs button .i { display: none; }
+  .adm-table td { align-items: flex-start; }
+  /* الجدول بيبقى كروت */
+  .adm-table-wrap { border: 0; background: none; overflow: visible; }
+  .adm-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .adm-table, .adm-table tbody { display: block; }
+  .adm-table tbody { display: flex; flex-direction: column; gap: 10px; }
+  .adm-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .adm-table td { display: flex; flex-direction: column; gap: 2px; padding: 0; border: 0; min-width: 0; }
+  .adm-table td[data-l]::before { content: attr(data-l); font-size: .72rem; color: var(--muted); }
+  .adm-table .n { text-align: start; }
+  .adm-user, .adm-go { grid-column: 1 / -1; max-width: none; min-width: 0; flex-direction: row !important; }
+  .adm-go { justify-content: stretch; width: auto; }
+  .adm-go .btn { flex: 1; }
+  .adm-log li { grid-template-columns: auto minmax(0, 1fr); }
+  .adm-log li time { grid-column: 1 / -1; }
+  .adm-log li > .faint { grid-column: 1 / -1; }
+  .adm-form { grid-template-columns: minmax(0, 1fr); }
+  .adm-jrow { grid-template-columns: 1fr 1fr; }
+  .adm-jrow select { grid-column: 1; }
+}
+@media (max-width: 420px) {
+  .adm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .au-types { grid-template-columns: 1fr; }
+  .adm-sel, .adm-sel .input { flex: 1 1 45%; }
+}
