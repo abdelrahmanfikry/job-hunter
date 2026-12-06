@@ -1,0 +1,39 @@
+rules_version = '2';
+// Job Hunter: each user reads and writes only their own data under users/{uid}. Everything else is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read, delete: if signedIn(uid);
+      allow create, update: if signedIn(uid)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt', 'lastSeen', 'lang'])
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 200))
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 320));
+
+      // نسخة من كل مفتاح تخزين (وظايف، إعدادات، مذاكرة…) — القيمة نص JSON، والكبير بيتقسّم أجزاء
+      match /blobs/{key} {
+        allow read, delete: if signedIn(uid);
+        allow create, update: if signedIn(uid)
+          && key.size() <= 120
+          && request.resource.data.keys().hasOnly(['v', 'at', 'client', 'rev', 'parts', 'part', 'size', 'deleted'])
+          && request.resource.data.v is string
+          && request.resource.data.v.size() <= 1000000
+          && request.resource.data.at == request.time
+          && request.resource.data.client is string && request.resource.data.client.size() <= 64
+          && request.resource.data.rev is int;
+      }
+
+      // الأجهزة اللي دخلت على الحساب (اسم المتصفح وآخر ظهور)
+      match /devices/{device} {
+        allow read, delete: if signedIn(uid);
+        allow create, update: if signedIn(uid)
+          && request.resource.data.keys().hasOnly(['name', 'lastSeen'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 120;
+      }
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
