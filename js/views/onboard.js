@@ -4,6 +4,7 @@ import { T, isAr, setLang, num } from '../i18n.js';
 import { html, raw, render, icon, $, $$, modal } from '../ui.js';
 import { chipsField } from './settings.js';
 import './palette.js';
+import * as sync from '../sync.js';
 
 const STEP = 'v2onbStep';
 
@@ -37,6 +38,7 @@ export function openOnboard(start = 0) {
       html`<div class="field"><label for="onb-goal">${T('How many applications a week?', 'كام تقديم في الأسبوع؟')}</label>
           <div class="onb-goal"><button type="button" class="icon-btn" data-goal="-1" aria-label="${T('Less', 'أقل')}">−</button><output id="onb-goal" class="num">${num(goal)}</output><button type="button" class="icon-btn" data-goal="1" aria-label="${T('More', 'أكتر')}">+</button></div>
           <p class="hint">${T('A steady pace beats a burst. 5 to 10 tailored applications is a good week.', 'الاستمرار أحسن من الدفعة الواحدة. من 5 لـ 10 تقديمات متظبطة أسبوع كويس.')}</p></div>
+        ${sync.configured() && !sync.getState().user ? html`<p class="onb-sync small"><button type="button" class="linkish" data-signin>${T('Sign in to sync your phone and computer', 'ادخل علشان تزامن الموبايل والكمبيوتر')}</button> <span class="muted">${T('(optional)', '(اختياري)')}</span></p>` : ''}
         ${store.demo() ? html`<div class="onb-start">
           <button type="button" class="btn btn-primary" data-own>${icon('plus', 16)}${T('Start with my own jobs', 'ابدأ بوظايفي')}</button>
           <button type="button" class="btn" data-sample>${T('Explore the sample first', 'أتفرّج على التجريبي الأول')}</button></div>` : ''}`,
@@ -61,6 +63,7 @@ export function openOnboard(start = 0) {
     if (e.target.closest('[data-next]')) { keep(); step++; draw(); }
     if (e.target.closest('[data-back]')) { keep(); step--; draw(); }
     if (e.target.closest('[data-skip]')) { m.close(); }
+    if (e.target.closest('[data-signin]')) { if (store.pref('weeklyGoal', null) == null) store.setPref('weeklyGoal', 5); done(); m.close(); import('./account.js').then(a => a.openAuth('up')); }
     const g = e.target.closest('[data-goal]');
     if (g) { const v = Math.max(0, Math.min(50, (+store.pref('weeklyGoal', 5) || 0) + +g.dataset.goal)); store.setPref('weeklyGoal', v); $('#onb-goal', m.body).textContent = num(v); }
     if (e.target.closest('[data-finish]')) { if (store.pref('weeklyGoal', null) == null) store.setPref('weeklyGoal', 5); done(); m.close(); }

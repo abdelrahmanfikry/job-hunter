@@ -80,7 +80,7 @@ export function parseCsv(text) {
 
 // ---------- الصفحة ----------
 const SECTIONS = () => [
-  ['profile', T('Profile', 'بياناتك'), 'people'], ['habits', T('Job search habits', 'طريقة البحث'), 'target'], ['messages', T('Messages', 'الرسايل'), 'mail'],
+  ['account', T('Account & sync', 'الحساب والمزامنة'), 'globe'], ['profile', T('Profile', 'بياناتك'), 'people'], ['habits', T('Job search habits', 'طريقة البحث'), 'target'], ['messages', T('Messages', 'الرسايل'), 'mail'],
   ['appearance', T('Appearance', 'الشكل واللغة'), 'sun'], ['data', T('Your data', 'بياناتك والنسخ الاحتياطي'), 'download'], ['about', T('About', 'عن التطبيق'), 'flag'],
 ];
 
@@ -93,6 +93,10 @@ export function mount(host) {
   render(el, html`<div class="st-wrap">
     <nav class="st-nav" aria-label="${T('Settings sections', 'أقسام الإعدادات')}">${SECTIONS().map(([id, label, ic]) => html`<a href="#st-${id}" data-sec="${id}">${icon(ic, 16)}<span>${label}</span></a>`)}</nav>
     <div class="st-body">
+      <section class="st-sec card" id="st-account" aria-labelledby="h-account"><h2 id="h-account">${T('Account & sync', 'الحساب والمزامنة')}</h2>
+        <div data-account-settings></div>
+      </section>
+
       <section class="st-sec card" id="st-profile" aria-labelledby="h-profile"><h2 id="h-profile">${T('Profile', 'بياناتك')}</h2>
         <p class="muted small">${T('Used in your emails and to match jobs to your skills.', 'بتتستخدم في الرسايل وفي مطابقة الوظايف لمهاراتك.')}</p>
         <div class="grid-2">
@@ -146,12 +150,14 @@ export function mount(host) {
       </section>
 
       <section class="st-sec card" id="st-about" aria-labelledby="h-about"><h2 id="h-about">${T('About', 'عن التطبيق')}</h2>
-        <p class="muted small">Job Hunter <span class="num" data-version>${VERSION}</span> · ${T('Works offline · No account needed', 'بيشتغل من غير نت · من غير حساب')}</p>
+        <p class="muted small">Job Hunter <span class="num" data-version>${VERSION}</span> · ${T('Works offline · Account optional', 'بيشتغل من غير نت · الحساب اختياري')}</p>
         <h3 class="st-h3">${T('Keyboard shortcuts', 'اختصارات الكيبورد')}</h3>
         <dl class="kbd-list">${shortcutList().map(([k, d]) => html`<div><dt>${k.split(' ').map(x => html`<kbd>${x}</kbd>`)}</dt><dd>${d}</dd></div>`)}</dl>
       </section>
     </div></div>`);
 
+  let offAcc = null;
+  import('./account.js').then(m => { const b = $('[data-account-settings]', el); if (b) offAcc = m.mountSettings(b); }).catch(e => console.error(e));
   chipsField($('[data-skills]', el));
   const summary = () => { const s = $('[data-summary]', el); if (!s) return; s.textContent = store.demo() ? T('You are looking at sample data — it is not saved.', 'إنت بتتفرج على بيانات تجريبية — مش بتتحفظ.')
     : T(`${store.db.jobs.length} jobs · ${store.db.companies.length} companies saved.`, `${plural(store.db.jobs.length, ['', ''], ['وظيفة واحدة', 'وظيفتين', 'وظايف', 'وظيفة'])} و${plural(store.db.companies.length, ['', ''], ['شركة واحدة', 'شركتين', 'شركات', 'شركة'])} محفوظين.`); };
@@ -194,7 +200,7 @@ export function mount(host) {
   }, { rootMargin: '-30% 0px -60% 0px' }) : null;
   io && $$('.st-sec', el).forEach(s => io.observe(s));
   const off = store.on('change', summary);
-  return () => { off(); io && io.disconnect(); };
+  return () => { off(); io && io.disconnect(); offAcc && offAcc(); };
 }
 
 export function shortcutList() {
