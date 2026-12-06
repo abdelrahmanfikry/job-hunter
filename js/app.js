@@ -19,7 +19,7 @@ const ROUTES = [
   { id: 'timeline', path: 'timeline', group: 'track', icon: 'flag', label: () => T('Timeline', 'الخط الزمني'), view: () => import('./views/timeline.js') },
   { id: 'review', path: 'review', group: 'track', icon: 'review', label: () => T('Weekly review', 'مراجعة الأسبوع'), short: () => T('Review', 'المراجعة'), view: () => import('./views/review.js') },
   { id: 'profile', path: 'profile', icon: 'people', label: () => T('Profile', 'ملفك'), view: () => import('./views/profile.js'), bottom: true },
-  { id: 'admin', path: 'admin', icon: 'shield', label: () => T('Admin', 'لوحة المدير'), view: () => import('./views/admin.js'), bottom: true, admin: true },
+  { id: 'admin', path: 'admin', icon: 'shield', label: () => T('Admin', 'لوحة المدير'), short: () => T('Admin', 'المدير'), view: () => import('./views/admin.js'), bottom: true, admin: true },
   { id: 'settings', path: 'settings', icon: 'settings', label: () => T('Settings', 'الإعدادات'), view: () => import('./views/settings.js'), bottom: true },
 ];
 const GROUPS = [
@@ -51,11 +51,23 @@ function shell() {
   render(root, html`
     <a class="skip" href="#main">${T('Skip to content', 'روح للمحتوى')}</a>
     <aside class="side" aria-label="${T('Main menu', 'القايمة الرئيسية')}">
-      <a class="brand" href="#/home"><span class="brand-mark">${icon('target', 18)}</span><span>Job Hunter</span></a>
-      <button type="button" class="side-search" data-act="palette">${icon('search', 16)}<span>${T('Search or jump to…', 'دوّر أو روح لـ…')}</span><kbd>${isMac() ? '⌘K' : 'Ctrl K'}</kbd></button>
-      ${GROUPS.map(g => html`<nav class="side-nav" aria-label="${g.label()}">${g.id !== 'work' ? html`<p class="side-group">${g.label()}</p>` : ''}
-        ${ROUTES.filter(r => r.group === g.id).map(r => html`<a href="#/${r.path}" data-route="${r.id}">${icon(r.icon)}<span>${r.label()}</span><em class="badge" data-badge="${r.id}" hidden></em></a>`)}</nav>`)}
-      <nav class="side-nav side-bottom">${ROUTES.filter(r => r.bottom).map(r => html`<a href="#/${r.path}" data-route="${r.id}" ${r.admin && !adminOn ? 'hidden' : ''}>${icon(r.icon)}<span>${r.label()}</span></a>`)}</nav>
+      <div class="side-head">
+        <a class="brand" href="#/home" data-tip="Job Hunter"><span class="brand-mark">${icon('target', 18)}</span><span class="side-label">Job Hunter</span></a>
+        <button type="button" class="side-rail-btn" data-act="rail" aria-pressed="${railOn() ? 'true' : 'false'}" aria-label="${railOn() ? T('Expand menu', 'وسّع القايمة') : T('Collapse menu', 'صغّر القايمة')}" data-tip="${railOn() ? T('Expand menu', 'وسّع القايمة') : T('Collapse menu', 'صغّر القايمة')}">${icon('panel', 18)}</button>
+      </div>
+      <div class="side-tools">
+        <button type="button" class="side-search" data-act="palette" data-tip="${T('Search', 'بحث')}">${icon('search', 18)}<span class="side-label">${T('Search', 'دوّر')}</span><kbd>${isMac() ? '⌘K' : 'Ctrl K'}</kbd></button>
+        <button type="button" class="side-add" data-act="add" aria-label="${T('Add job', 'ضيف وظيفة')}" title="${T('Add job', 'ضيف وظيفة')}" data-tip="${T('Add job', 'ضيف وظيفة')}">${icon('plus', 20)}</button>
+      </div>
+      <div class="side-scroll">
+      ${GROUPS.map(g => { const open = !closedGroups().includes(g.id); return html`<nav class="side-nav side-sec${open ? '' : ' is-closed'}" data-group="${g.id}" aria-label="${g.label()}">
+        <button type="button" class="side-group" data-act="group" data-g="${g.id}" aria-expanded="${open ? 'true' : 'false'}"><span>${g.label()}</span>${icon('chevron', 14)}</button>
+        ${ROUTES.filter(r => r.group === g.id).map(r => html`<a href="#/${r.path}" data-route="${r.id}" data-tip="${r.label()}">${icon(r.icon, 20)}<span class="side-label">${r.label()}</span><em class="badge" data-badge="${r.id}" hidden></em></a>${r.id === 'learn' ? html`<a class="side-study" href="#/learn/course" data-study hidden></a>` : ''}`)}</nav>`; })}
+      </div>
+      <div class="side-foot">
+        <button type="button" class="side-me" data-act="me" data-tip="${T('Your account', 'حسابك')}"></button>
+        <nav class="side-nav side-bottom" aria-label="${T('Account', 'الحساب')}">${ROUTES.filter(r => r.bottom).map(r => html`<a href="#/${r.path}" data-route="${r.id}" data-tip="${r.label()}" title="${r.label()}" aria-label="${r.label()}" ${r.admin && !adminOn ? 'hidden' : ''}>${icon(r.icon, 19)}</a>`)}</nav>
+      </div>
     </aside>
     <div class="main">
       <header class="top">
@@ -85,6 +97,9 @@ function onShellClick(e) {
   if (a === 'add') app.addJob();
   if (a === 'more') moreMenu();
   if (a === 'lang') switchLang();
+  if (a === 'rail') { setRail(!railOn()); }
+  if (a === 'group') toggleGroup(b.dataset.g);
+  if (a === 'me') openMe();
   if (a === 'theme') {
     const dark = document.documentElement.dataset.theme === 'dark';
     store.setPref('v2theme', dark ? 'light' : 'dark');
@@ -96,7 +111,7 @@ function switchLang() {
   while (topLayer()) topLayer().close();
   const y = scrollY;
   setLang(isAr() ? 'en' : 'ar');
-  shell(); badges(); inboxBadge(); accountSlot();
+  shell(); applyRail(); badges(); inboxBadge(); accountSlot(); meCard(); studyLine();
   mounted = null; mountRoute(true).then(() => scrollTo(0, y));
   store.emit && store.emit('lang', isAr() ? 'ar' : 'en');
   toast(T('Switched to English', 'اتحوّلت للعربي'));
@@ -109,17 +124,95 @@ function adminLink(on) { adminOn = !!on; $$('[data-route="admin"]').forEach(a =>
 function accountSlot() { import('./views/account.js').then(m => m.mountTopbar($('[data-account]'))).catch(e => console.error(e)); }
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
+// ---------- القايمة الجانبية: تصغير لشريط أيقونات، طيّ المجموعات، بطاقة «إنت»، سطر المذاكرة ----------
+// sideRail: 'rail' | 'full' | (مش متحدد = تلقائي: شريط أيقونات تحت 1100px)
+const railPref = () => store.kit('sideRail', null);
+function railOn() { const p = railPref(); return p ? p === 'rail' : innerWidth < 1100; }
+function applyRail() {
+  railTips();
+  const on = railOn(); document.documentElement.classList.toggle('side-rail', on);
+  const b = $('.side-rail-btn'); if (b) { const t = on ? T('Expand menu', 'وسّع القايمة') : T('Collapse menu', 'صغّر القايمة'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t); b.dataset.tip = t; }
+}
+function railTips() {
+  const side = $('.side'); if (!side || side._tips) return; side._tips = true;
+  let tip = document.querySelector('.side-tip'); if (!tip) { tip = document.createElement('div'); tip.className = 'side-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+  const show = e => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t || !side.contains(t) || !document.documentElement.classList.contains('side-rail')) { tip.hidden = true; return; }
+    const r = t.getBoundingClientRect(), sr = side.getBoundingClientRect(), rtl = document.dir === 'rtl' || document.documentElement.dir === 'rtl';
+    tip.textContent = t.dataset.tip; tip.hidden = false; tip.style.top = (r.top + r.height / 2) + 'px';
+    if (rtl) { tip.style.left = ''; tip.style.right = (innerWidth - sr.left + 8) + 'px'; } else { tip.style.right = ''; tip.style.left = (sr.right + 8) + 'px'; }
+  };
+  side.addEventListener('mouseover', show); side.addEventListener('focusin', show);
+  side.addEventListener('mouseleave', () => { tip.hidden = true; }); side.addEventListener('focusout', () => { tip.hidden = true; });
+  side.addEventListener('click', () => { tip.hidden = true; });
+}
+function setRail(on) { store.setKit('sideRail', on ? 'rail' : 'full'); applyRail(); }
+const closedGroups = () => { const v = store.kit('sideClosed', []); return Array.isArray(v) ? v : []; };
+function toggleGroup(id) {
+  const c = closedGroups(), open = c.includes(id), next = open ? c.filter(x => x !== id) : [...c, id];
+  store.setKit('sideClosed', next);
+  const sec = $(`.side-sec[data-group="${id}"]`); if (!sec) return;
+  sec.classList.toggle('is-closed', !open);
+  const btn = $('.side-group', sec); btn && btn.setAttribute('aria-expanded', String(open));
+}
+const initialsOf = s => String(s || '').trim().split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+let syncMod = null;
+async function meCard() {
+  const el = $('.side-me'); if (!el) return;
+  let p = {}; try { p = JSON.parse(localStorage.getItem('job-hunter:profile') || '{}') || {}; } catch (_) {}
+  const st = syncMod ? syncMod.getState() : { status: 'off' };
+  const name = (st.user && (st.user.name || st.user.email)) || store.pref('myName', '') || '';
+  const label = name || T('Guest', 'زائر');
+  const STAT = { off: [T('On this device only', 'على الجهاز ده بس'), 'off'], signedout: [T('Not signed in', 'مش داخل'), 'off'], syncing: [T('Syncing…', 'بيزامن…'), 'syncing'],
+    synced: [T('Synced', 'متزامن'), 'synced'], offline: [T('Offline', 'مفيش نت'), 'offline'], error: [T('Sync problem', 'مشكلة في المزامنة'), 'error'], disabled: [T('Account disabled', 'الحساب متوقف'), 'error'] };
+  const [txt, cls] = (!st.user && st.status !== 'off') ? STAT.signedout : (STAT[st.status] || STAT.off);
+  const pic = p.photo && /^data:image\//.test(p.photo) ? html`<img src="${p.photo}" alt="">` : initialsOf(label);
+  render(el, html`<span class="side-av" aria-hidden="true">${pic}<i class="acc-dot st-${cls}"></i></span><span class="side-me-t side-label"><strong>${label}</strong><small>${txt}</small></span>`);
+  el.setAttribute('aria-label', T('Your account: ', 'حسابك: ') + label + ' — ' + txt);
+  el.dataset.tip = label;
+}
+async function openMe() {
+  const st = syncMod ? syncMod.getState() : { status: 'off' };
+  if (st.status === 'off') return app.go('profile');
+  const m = await import('./views/account.js');
+  if (st.user) m.accountMenu(); else m.openAuth('in');
+}
+// سطر صغير تحت «التعلّم» لو فيه خطة كورس شغالة
+async function studyLine() {
+  const el = $('[data-study]'); if (!el) return;
+  try {
+    const C = await import('./learn/course.js'); const st = C.load(), c = C.active(st);
+    if (!c || !c.plan) { el.hidden = true; return; }
+    const pr = C.progress(c), t = C.todayIso(), left = C.dayItems(c, t).filter(x => !x.done).reduce((a, x) => a + x.min, 0);
+    render(el, html`<span class="side-study-bar"><i style="width:${Math.max(3, pr.pct)}%"></i></span><span class="side-study-t">${pr.pct}% · ${left ? T(left + ' min left today', 'فاضل ' + left + ' د النهارده') : T('Done for today', 'خلصت النهارده')}</span>`);
+    el.setAttribute('aria-label', T('Course plan: ', 'خطة الكورس: ') + pr.pct + '%');
+    el.hidden = false;
+  } catch (_) { el.hidden = true; }
+}
+
 function moreMenu() {
   import('./ui.js').then(({ modal }) => {
-    const m = modal({ title: T('More', 'المزيد'), body: html`<nav class="more-list">
-      ${ROUTES.filter(r => !TABBAR.includes(r.id) && (!r.admin || adminOn)).map(r => html`<a href="#/${r.path}">${icon(r.icon)}<span>${r.label()}</span></a>`)}
-      <button type="button" data-more="theme">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}<span>${document.documentElement.dataset.theme === 'dark' ? T('Light mode', 'الوضع الفاتح') : T('Dark mode', 'الوضع الغامق')}</span></button>
-      <button type="button" data-more="lang">${icon('globe')}<span>${isAr() ? 'English' : 'العربية'}</span></button></nav>` });
+    const cur = app.route, dark = document.documentElement.dataset.theme === 'dark';
+    const link = r => html`<a href="#/${r.path}" ${r.id === cur ? 'aria-current="page"' : ''}>${icon(r.icon, 18)}<span>${r.short ? r.short() : r.label()}</span></a>`;
+    const groups = GROUPS.map(g => ({ g, list: ROUTES.filter(r => r.group === g.id && !TABBAR.includes(r.id)) })).filter(x => x.list.length);
+    const you = ROUTES.filter(r => r.bottom && (!r.admin || adminOn));
+    const m = modal({ title: T('More', 'المزيد'), body: html`<div class="more-sheet">
+      <button type="button" class="more-me" data-more="me"></button>
+      ${groups.map(({ g, list }) => html`<section class="more-sec"><h3>${g.label()}</h3><nav class="more-list">${list.map(link)}</nav></section>`)}
+      <section class="more-sec"><h3>${T('You', 'إنت')}</h3><nav class="more-list">${you.map(link)}</nav></section>
+      <div class="more-prefs">
+        <button type="button" data-more="theme">${icon(dark ? 'sun' : 'moon')}<span>${dark ? T('Light mode', 'الوضع الفاتح') : T('Dark mode', 'الوضع الغامق')}</span></button>
+        <button type="button" data-more="lang">${icon('globe')}<span>${isAr() ? 'English' : 'العربية'}</span></button></div></div>` });
+    m.el.classList.add('more-pop');
+    const me = $('.more-me', m.el), side = $('.side-me');
+    if (me && side) { me.innerHTML = side.innerHTML; me.setAttribute('aria-label', side.getAttribute('aria-label') || ''); }
     m.el.addEventListener('click', e => {
       if (e.target.closest('a')) m.close();
       const x = e.target.closest('[data-more]'); if (!x) return;
       m.close();
-      if (x.dataset.more === 'lang') switchLang();
+      if (x.dataset.more === 'me') openMe();
+      else if (x.dataset.more === 'lang') switchLang();
       else store.setPref('v2theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     });
   });
@@ -175,8 +268,10 @@ async function boot() {
     inboxBadge = put;
     store.on('reminders', put); store.on('change', put); setTimeout(put, 0);
   }).catch(() => {});
-  import('./sync.js').then(m => { m.start(); adminLink(m.isAdmin()); store.on('sync', () => adminLink(m.isAdmin())); }).catch(e => console.error(e));   // بيبدأ يراقب التغييرات، وبيدخل Firebase بس لو متجهّز
-  shell(); badges(); accountSlot();
+  import('./sync.js').then(m => { syncMod = m; m.start(); adminLink(m.isAdmin()); meCard(); store.on('sync', () => { adminLink(m.isAdmin()); meCard(); }); }).catch(e => console.error(e));   // بيبدأ يراقب التغييرات، وبيدخل Firebase بس لو متجهّز
+  shell(); applyRail(); badges(); accountSlot(); meCard(); studyLine();
+  addEventListener('resize', () => { if (!railPref()) applyRail(); });
+  store.on('change', () => { meCard(); studyLine(); }); store.on('course', studyLine); store.on('pref', meCard);
   $('#app').addEventListener('click', onShellClick);
   store.on('change', badges);
   store.on('error', e => { if (e === 'storage-full') toast(T('Storage is full — export a backup from Settings', 'المساحة خلصت — نزّل نسخة احتياطية من الإعدادات'), { kind: 'err' }); });

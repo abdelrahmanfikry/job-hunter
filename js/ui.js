@@ -45,7 +45,7 @@ const P = {
   clipboard: 'M9 4h6v3H9zM7 5H5v16h14V5h-2', spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5', target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
   shield: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4', lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
-  undo: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3', menu: 'M4 6h16M4 12h16M4 18h16', globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',
+  undo: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3', menu: 'M4 6h16M4 12h16M4 18h16', panel: 'M4 5h16v14H4zM9 5v14', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',
 };
 export const icon = (name, size = 18) => raw(`<svg class="i i-${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[name] || P.more}"/></svg>`);
 
